@@ -54,6 +54,12 @@ variable "private_subnet_tags" {
   default     = {}
 }
 
+variable "web_subnet_tags" {
+  description = "Additional tags for web subnets."
+  type        = map(string)
+  default     = {}
+}
+
 variable "database_subnet_tags" {
   description = "Additional tags for database subnets."
   type        = map(string)
@@ -108,6 +114,12 @@ variable "availability_zones" {
 # ---------------------------------------------------------------------------
 variable "public_subnet_cidrs" {
   description = "CIDR blocks for public subnets (one per AZ)."
+  type        = list(string)
+  default     = []
+}
+
+variable "web_subnet_cidrs" {
+  description = "CIDR blocks for private web-tier subnets (one per AZ). Leave empty when the web tier shares the private subnets."
   type        = list(string)
   default     = []
 }

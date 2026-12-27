@@ -33,6 +33,16 @@ output "private_subnet_ids_list" {
   value       = [for s in aws_subnet.private : s.id]
 }
 
+output "web_subnet_ids" {
+  description = "Map of AZ → web subnet ID."
+  value       = { for az, s in aws_subnet.web : az => s.id }
+}
+
+output "web_subnet_ids_list" {
+  description = "List of web subnet IDs."
+  value       = [for s in aws_subnet.web : s.id]
+}
+
 output "database_subnet_ids" {
   description = "Map of AZ → database subnet ID."
   value       = { for az, s in aws_subnet.database : az => s.id }

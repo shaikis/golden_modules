@@ -27,10 +27,10 @@ resource "aws_route_table_association" "public" {
 }
 
 # ---------------------------------------------------------------------------
-# Private Route Tables (one per NAT GW or one shared)
+# Private Route Tables (one per AZ, shared by the private and web subnets)
 # ---------------------------------------------------------------------------
 resource "aws_route_table" "private" {
-  for_each = { for az in var.availability_zones : az => az if length(var.private_subnet_cidrs) > 0 }
+  for_each = { for az in var.availability_zones : az => az if length(var.private_subnet_cidrs) + length(var.web_subnet_cidrs) > 0 }
 
   vpc_id = aws_vpc.this.id
 
@@ -55,6 +55,13 @@ resource "aws_route" "private_nat" {
 
 resource "aws_route_table_association" "private" {
   for_each = aws_subnet.private
+
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.private[each.key].id
+}
+
+resource "aws_route_table_association" "web" {
+  for_each = aws_subnet.web
 
   subnet_id      = each.value.id
   route_table_id = aws_route_table.private[each.key].id

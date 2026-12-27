@@ -12,6 +12,7 @@ Terraform module for AWS VPC with production-ready defaults.
 - VPC Flow Logs → CloudWatch Logs (KMS-encrypted) or S3
 - Gateway VPC Endpoints: S3, DynamoDB
 - Interface VPC Endpoints (SSM, EC2, Secrets Manager, etc.)
+- Optional private web-tier subnets (`web_subnet_cidrs`), routed through the private route tables
 - RDS DB Subnet Group created automatically when ≥ 2 database subnets
 - Custom DHCP Options
 - `prevent_destroy` lifecycle guard on VPC and subnets
