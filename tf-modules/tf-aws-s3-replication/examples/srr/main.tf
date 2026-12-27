@@ -1,6 +1,10 @@
 provider "aws" { region = var.aws_region }
 
-module "kms" { source = "../../../tf-aws-kms"; name = var.kms_name; environment = var.environment }
+module "kms" {
+  source      = "../../../tf-aws-kms"
+  name        = var.kms_name
+  environment = var.environment
+}
 
 module "s3_with_srr" {
   source             = "../../"

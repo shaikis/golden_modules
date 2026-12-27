@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ---------------------------------------------------------------------------
 # Cluster
@@ -132,8 +132,8 @@ variable "node_groups" {
       value  = optional(string, null)
       effect = string
     })), [])
-    kms_key_arn           = optional(string, null)
-    launch_template_id    = optional(string, null)
+    kms_key_arn             = optional(string, null)
+    launch_template_id      = optional(string, null)
     launch_template_version = optional(string, null)
   }))
   default = {}
@@ -173,9 +173,9 @@ variable "cluster_addons" {
     configuration_values        = optional(string, null)
   }))
   default = {
-    coredns    = {}
-    kube-proxy = {}
-    vpc-cni    = {}
+    coredns            = {}
+    kube-proxy         = {}
+    vpc-cni            = {}
     aws-ebs-csi-driver = {}
   }
 }

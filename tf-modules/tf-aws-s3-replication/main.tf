@@ -108,7 +108,10 @@ data "aws_iam_policy_document" "source_policy" {
     content {
       sid    = "DenyInsecureTransport"
       effect = "Deny"
-      principals { type = "*"; identifiers = ["*"] }
+      principals {
+        type        = "*"
+        identifiers = ["*"]
+      }
       actions   = ["s3:*"]
       resources = [aws_s3_bucket.source.arn, "${aws_s3_bucket.source.arn}/*"]
       condition {
@@ -123,7 +126,10 @@ data "aws_iam_policy_document" "source_policy" {
     content {
       sid    = "RequireTLS12"
       effect = "Deny"
-      principals { type = "*"; identifiers = ["*"] }
+      principals {
+        type        = "*"
+        identifiers = ["*"]
+      }
       actions   = ["s3:*"]
       resources = [aws_s3_bucket.source.arn, "${aws_s3_bucket.source.arn}/*"]
       condition {
@@ -136,8 +142,8 @@ data "aws_iam_policy_document" "source_policy" {
 }
 
 resource "aws_s3_bucket_policy" "source" {
-  bucket = aws_s3_bucket.source.id
-  policy = data.aws_iam_policy_document.source_policy.json
+  bucket     = aws_s3_bucket.source.id
+  policy     = data.aws_iam_policy_document.source_policy.json
   depends_on = [aws_s3_bucket_public_access_block.source]
 }
 
@@ -147,9 +153,12 @@ resource "aws_s3_bucket_policy" "source" {
 data "aws_iam_policy_document" "replication_assume" {
   count = (var.enable_srr || var.enable_crr) && var.replication_role_arn == null ? 1 : 0
   statement {
-    effect    = "Allow"
-    principals { type = "Service"; identifiers = ["s3.amazonaws.com"] }
-    actions   = ["sts:AssumeRole"]
+    effect = "Allow"
+    principals {
+      type        = "Service"
+      identifiers = ["s3.amazonaws.com"]
+    }
+    actions = ["sts:AssumeRole"]
   }
 }
 
@@ -203,9 +212,9 @@ data "aws_iam_policy_document" "replication_policy" {
   dynamic "statement" {
     for_each = var.source_kms_key_id != null ? [1] : []
     content {
-      sid     = "SourceKMSDecrypt"
-      effect  = "Allow"
-      actions = ["kms:Decrypt"]
+      sid       = "SourceKMSDecrypt"
+      effect    = "Allow"
+      actions   = ["kms:Decrypt"]
       resources = [var.source_kms_key_id]
     }
   }
@@ -216,9 +225,9 @@ data "aws_iam_policy_document" "replication_policy" {
       [for d in var.crr_destinations : d.kms_key_id if d.kms_key_id != null]
     )
     content {
-      sid     = "DestKMSEncrypt-${sha1(statement.value)}"
-      effect  = "Allow"
-      actions = ["kms:Encrypt", "kms:GenerateDataKey"]
+      sid       = "DestKMSEncrypt-${sha1(statement.value)}"
+      effect    = "Allow"
+      actions   = ["kms:Encrypt", "kms:GenerateDataKey"]
       resources = [statement.value]
     }
   }

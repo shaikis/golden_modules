@@ -28,8 +28,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "engine" {
   type    = string
@@ -149,8 +149,8 @@ variable "parameters" {
     apply_method = optional(string, "immediate")
   }))
   default = [
-    { name = "log_connections",    value = "1" },
+    { name = "log_connections", value = "1" },
     { name = "log_disconnections", value = "1" },
-    { name = "log_checkpoints",    value = "1" },
+    { name = "log_checkpoints", value = "1" },
   ]
 }

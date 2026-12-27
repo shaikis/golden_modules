@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "internal" {
   type    = bool
@@ -130,13 +130,13 @@ variable "target_groups" {
 variable "listeners" {
   description = "Map of listener configurations."
   type = map(object({
-    port              = number
-    protocol          = optional(string, "HTTP")
-    ssl_policy        = optional(string, "ELBSecurityPolicy-TLS13-1-2-2021-06")
-    certificate_arn   = optional(string, null)
-    default_action    = object({
-      type             = string                      # forward, redirect, fixed-response
-      target_group_key = optional(string, null)      # key from target_groups map
+    port            = number
+    protocol        = optional(string, "HTTP")
+    ssl_policy      = optional(string, "ELBSecurityPolicy-TLS13-1-2-2021-06")
+    certificate_arn = optional(string, null)
+    default_action = object({
+      type             = string                 # forward, redirect, fixed-response
+      target_group_key = optional(string, null) # key from target_groups map
       redirect = optional(object({
         port        = optional(string, "443")
         protocol    = optional(string, "HTTPS")

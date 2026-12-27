@@ -24,8 +24,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "source_bucket_name" {
   type    = string
@@ -64,9 +64,9 @@ variable "backup_retention_days" {
 
 variable "source_lifecycle_rules" {
   type = list(object({
-    id      = string
-    enabled = optional(bool, true)
-    expiration_days = optional(number, null)
+    id                                 = string
+    enabled                            = optional(bool, true)
+    expiration_days                    = optional(number, null)
     noncurrent_version_expiration_days = optional(number, 90)
     transitions = optional(list(object({
       days          = number
@@ -77,8 +77,8 @@ variable "source_lifecycle_rules" {
     {
       id = "transition-to-ia"
       transitions = [
-        { days = 30; storage_class = "STANDARD_IA" },
-        { days = 90; storage_class = "GLACIER" },
+        { days = 30, storage_class = "STANDARD_IA" },
+        { days = 90, storage_class = "GLACIER" },
       ]
       noncurrent_version_expiration_days = 60
     }

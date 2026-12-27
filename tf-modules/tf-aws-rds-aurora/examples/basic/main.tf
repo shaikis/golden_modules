@@ -1,6 +1,10 @@
 provider "aws" { region = var.aws_region }
 
-module "kms" { source = "../../../tf-aws-kms"; name = "aurora-${var.environment}"; environment = var.environment }
+module "kms" {
+  source      = "../../../tf-aws-kms"
+  name        = "aurora-${var.environment}"
+  environment = var.environment
+}
 
 module "aurora" {
   source = "../../"
@@ -24,4 +28,4 @@ module "aurora" {
 }
 
 output "cluster_endpoint" { value = module.aurora.cluster_endpoint }
-output "secret_arn"       { value = module.aurora.cluster_master_user_secret_arn }
+output "secret_arn" { value = module.aurora.cluster_master_user_secret_arn }

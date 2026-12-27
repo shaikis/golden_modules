@@ -146,7 +146,7 @@ resource "netapp-ontap_snapmirror_policy_resource" "volume_async" {
   for_each = (
     var.enable_ontap_snapmirror &&
     var.ontap_snapmirror != null &&
-    var.ontap_snapmirror.replication_mode == "async"
+    try(var.ontap_snapmirror.replication_mode, null) == "async"
     ) ? {
     for k, v in var.ontap_snapmirror.volume_relationships : k => v
   } : {}
@@ -173,7 +173,7 @@ resource "netapp-ontap_snapmirror_policy_resource" "volume_sync" {
   for_each = (
     var.enable_ontap_snapmirror &&
     var.ontap_snapmirror != null &&
-    var.ontap_snapmirror.replication_mode != "async"
+    try(var.ontap_snapmirror.replication_mode, null) != "async"
     ) ? {
     for k, v in var.ontap_snapmirror.volume_relationships : k => v
   } : {}

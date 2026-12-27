@@ -46,8 +46,8 @@ variable "scope" {
       CLOUDFRONT - Attach to CloudFront distributions (resources must be in us-east-1)
       REGIONAL   - Attach to ALB, API GW, AppSync, Cognito, App Runner (same region as resources)
   EOT
-  type    = string
-  default = "REGIONAL"
+  type        = string
+  default     = "REGIONAL"
   validation {
     condition     = contains(["CLOUDFRONT", "REGIONAL"], var.scope)
     error_message = "scope must be CLOUDFRONT or REGIONAL."
@@ -194,11 +194,11 @@ variable "rate_based_rules" {
       sampled_requests_enabled   - Sample blocked requests
   EOT
   type = list(object({
-    name               = string
-    priority           = number
-    action             = optional(string, "block")
-    limit              = optional(number, 2000)
-    aggregate_key_type = optional(string, "IP")
+    name                       = string
+    priority                   = number
+    action                     = optional(string, "block")
+    limit                      = optional(number, 2000)
+    aggregate_key_type         = optional(string, "IP")
     cloudwatch_metrics_enabled = optional(bool, true)
     sampled_requests_enabled   = optional(bool, true)
 
@@ -230,12 +230,12 @@ variable "ip_set_rules" {
       sampled_requests_enabled   - Sample matched requests
   EOT
   type = list(object({
-    name       = string
-    priority   = number
-    action     = string
-    ip_set_key = optional(string, null)
-    ip_set_arn = optional(string, null)
-    negated    = optional(bool, false)
+    name                       = string
+    priority                   = number
+    action                     = string
+    ip_set_key                 = optional(string, null)
+    ip_set_arn                 = optional(string, null)
+    negated                    = optional(bool, false)
     cloudwatch_metrics_enabled = optional(bool, true)
     sampled_requests_enabled   = optional(bool, true)
 
@@ -262,11 +262,11 @@ variable "geo_match_rules" {
       forwarded_ip_config - Use X-Forwarded-For header for geolocation
   EOT
   type = list(object({
-    name          = string
-    priority      = number
-    action        = string
-    country_codes = list(string)
-    negated       = optional(bool, false)
+    name                       = string
+    priority                   = number
+    action                     = string
+    country_codes              = list(string)
+    negated                    = optional(bool, false)
     cloudwatch_metrics_enabled = optional(bool, true)
     sampled_requests_enabled   = optional(bool, true)
 
@@ -312,9 +312,9 @@ variable "custom_rules" {
         text_transformations
   EOT
   type = list(object({
-    name     = string
-    priority = number
-    action   = string
+    name                       = string
+    priority                   = number
+    action                     = string
     cloudwatch_metrics_enabled = optional(bool, true)
     sampled_requests_enabled   = optional(bool, true)
 
@@ -365,7 +365,7 @@ variable "logging_config" {
 
       log_destination_arns - List of destination ARNs (S3 bucket ARN, Kinesis Firehose ARN, or CloudWatch Log Group ARN)
                              Prefix: S3 = "aws-waf-logs-*", Firehose = "aws-waf-logs-*", CWL = any
-      redacted_fields      - List of request fields to redact from logs (SINGLE_HEADER | METHOD | QUERY_STRING | URI_PATH | BODY)
+      redacted_fields      - List of request fields to redact from logs (SINGLE_HEADER | METHOD | QUERY_STRING | URI_PATH)
       filter_conditions    - Sampling filters to reduce log volume:
         behavior           - KEEP | DROP
         requirement        - MEETS_ALL | MEETS_ANY
@@ -386,6 +386,14 @@ variable "logging_config" {
     })), [])
   })
   default = null
+
+  validation {
+    condition = var.logging_config == null ? true : alltrue([
+      for f in var.logging_config.redacted_fields :
+      contains(["SINGLE_HEADER", "METHOD", "QUERY_STRING", "URI_PATH"], f.type)
+    ])
+    error_message = "logging_config.redacted_fields type must be SINGLE_HEADER, METHOD, QUERY_STRING or URI_PATH. WAF logs cannot redact the body."
+  }
 }
 
 # ===========================================================================

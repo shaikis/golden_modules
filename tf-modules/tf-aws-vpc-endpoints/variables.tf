@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "vpc_id" {
   description = "VPC to create endpoints in."
@@ -46,10 +46,10 @@ variable "endpoints" {
     vpc_endpoint_type  = optional(string, "Interface")
     subnet_ids         = optional(list(string), [])
     security_group_ids = optional(list(string), [])
-    route_table_ids    = optional(list(string), [])   # for Gateway type
+    route_table_ids    = optional(list(string), []) # for Gateway type
     private_dns        = optional(bool, true)
     policy             = optional(string, null)
-    ip_address_type    = optional(string, null)       # ipv4 | ipv6 | dualstack
+    ip_address_type    = optional(string, null) # ipv4 | ipv6 | dualstack
   }))
   default = {}
 }

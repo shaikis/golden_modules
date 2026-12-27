@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ===========================================================================
 # ENI DEFINITIONS
@@ -34,14 +34,14 @@ variable "network_interfaces" {
   type = map(object({
     subnet_id               = string
     security_group_ids      = optional(list(string), [])
-    private_ips             = optional(list(string), [])        # static IPs; [] = DHCP
+    private_ips             = optional(list(string), []) # static IPs; [] = DHCP
     private_ip_list_enabled = optional(bool, false)
     ipv4_prefix_count       = optional(number, null)
-    source_dest_check       = optional(bool, true)              # false for NVAs/NATs
+    source_dest_check       = optional(bool, true) # false for NVAs/NATs
     description             = optional(string, "")
     attachment = optional(object({
       instance_id  = string
-      device_index = number                                     # 0=eth0, 1=eth1, …
+      device_index = number # 0=eth0, 1=eth1, …
     }), null)
     eip = optional(object({
       domain                    = optional(string, "vpc")

@@ -173,16 +173,16 @@ resource "aws_sns_topic" "restore" {
 }
 
 resource "aws_sns_topic_policy" "restore" {
-  count  = var.create_sns_topic && var.sns_topic_arn == null ? 1 : 0
-  arn    = aws_sns_topic.restore[0].arn
+  count = var.create_sns_topic && var.sns_topic_arn == null ? 1 : 0
+  arn   = aws_sns_topic.restore[0].arn
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Sid    = "AllowBackupPublish"
-      Effect = "Allow"
+      Sid       = "AllowBackupPublish"
+      Effect    = "Allow"
       Principal = { Service = "backup.amazonaws.com" }
-      Action   = "sns:Publish"
-      Resource = aws_sns_topic.restore[0].arn
+      Action    = "sns:Publish"
+      Resource  = aws_sns_topic.restore[0].arn
     }]
   })
 }
@@ -354,7 +354,7 @@ resource "aws_cloudwatch_event_rule" "restore_events" {
   description = "Capture AWS Backup restore events for ${var.name} (${var.environment}) → CloudWatch Logs"
 
   event_pattern = jsonencode({
-    source      = ["aws.backup"]
+    source = ["aws.backup"]
     detail-type = [
       "Restore Job State Change",
       "Recovery Point State Change",
@@ -482,15 +482,15 @@ resource "aws_cloudwatch_dashboard" "restore" {
   dashboard_body = jsonencode({
     widgets = [
       {
-        type   = "text"
-        x = 0; y = 0; width = 24; height = 1
+        type = "text"
+        x    = 0, y = 0, width = 24, height = 1
         properties = {
           markdown = "# AWS Backup Restore Dashboard — ${var.name} (${var.environment})"
         }
       },
       {
-        type   = "metric"
-        x = 0; y = 1; width = 8; height = 6
+        type = "metric"
+        x    = 0, y = 1, width = 8, height = 6
         properties = {
           title   = "Restore Jobs Status (24h)"
           view    = "timeSeries"
@@ -499,14 +499,14 @@ resource "aws_cloudwatch_dashboard" "restore" {
           stat    = "Sum"
           metrics = [
             ["AWS/Backup", "NumberOfRestoreJobsCompleted", { label = "Completed", color = "#2ca02c" }],
-            ["AWS/Backup", "NumberOfRestoreJobsFailed",    { label = "Failed",    color = "#d62728" }],
-            ["AWS/Backup", "NumberOfRestoreJobsExpired",   { label = "Expired",   color = "#ff7f0e" }],
+            ["AWS/Backup", "NumberOfRestoreJobsFailed", { label = "Failed", color = "#d62728" }],
+            ["AWS/Backup", "NumberOfRestoreJobsExpired", { label = "Expired", color = "#ff7f0e" }],
           ]
         }
       },
       {
-        type   = "metric"
-        x = 8; y = 1; width = 8; height = 6
+        type = "metric"
+        x    = 8, y = 1, width = 8, height = 6
         properties = {
           title   = "Restore Testing Jobs (24h)"
           view    = "timeSeries"
@@ -515,13 +515,13 @@ resource "aws_cloudwatch_dashboard" "restore" {
           stat    = "Sum"
           metrics = [
             ["AWS/Backup", "NumberOfRestoreTestingJobsCompleted", { label = "Test Completed", color = "#2ca02c" }],
-            ["AWS/Backup", "NumberOfRestoreTestingJobsFailed",    { label = "Test Failed",    color = "#d62728" }],
+            ["AWS/Backup", "NumberOfRestoreTestingJobsFailed", { label = "Test Failed", color = "#d62728" }],
           ]
         }
       },
       {
-        type   = "metric"
-        x = 16; y = 1; width = 8; height = 6
+        type = "metric"
+        x    = 16, y = 1, width = 8, height = 6
         properties = {
           title   = "Restore Alarms"
           view    = "timeSeries"
@@ -529,16 +529,16 @@ resource "aws_cloudwatch_dashboard" "restore" {
           period  = 3600
           stat    = "Maximum"
           metrics = var.create_cloudwatch_alarms ? [
-            ["AWS/Backup", "NumberOfRestoreJobsFailed",  { label = "Failed Jobs" }],
+            ["AWS/Backup", "NumberOfRestoreJobsFailed", { label = "Failed Jobs" }],
             ["AWS/Backup", "NumberOfRestoreJobsExpired", { label = "Expired Jobs" }],
           ] : []
         }
       },
       {
-        type   = "alarm"
-        x = 0; y = 7; width = 12; height = 4
+        type = "alarm"
+        x    = 0, y = 7, width = 12, height = 4
         properties = {
-          title  = "Active Restore Alarms"
+          title = "Active Restore Alarms"
           alarms = var.create_cloudwatch_alarms ? [
             aws_cloudwatch_metric_alarm.restore_job_failed[0].arn,
             aws_cloudwatch_metric_alarm.restore_job_expired[0].arn,
@@ -546,12 +546,12 @@ resource "aws_cloudwatch_dashboard" "restore" {
         }
       },
       {
-        type   = "log"
-        x = 0; y = 11; width = 24; height = 8
+        type = "log"
+        x    = 0, y = 11, width = 24, height = 8
         properties = {
-          title   = "Recent Restore Events (Last 24h)"
-          query   = var.enable_cloudwatch_logs ? "SOURCE '/aws/restore/${local.prefix}/events' | fields @timestamp, detail.status, detail.resourceType, detail.restoreJobId | sort @timestamp desc | limit 50" : "# Enable enable_cloudwatch_logs = true to see restore events here"
-          view    = "table"
+          title = "Recent Restore Events (Last 24h)"
+          query = var.enable_cloudwatch_logs ? "SOURCE '/aws/restore/${local.prefix}/events' | fields @timestamp, detail.status, detail.resourceType, detail.restoreJobId | sort @timestamp desc | limit 50" : "# Enable enable_cloudwatch_logs = true to see restore events here"
+          view  = "table"
         }
       }
     ]

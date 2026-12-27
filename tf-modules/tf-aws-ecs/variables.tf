@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ---------------------------------------------------------------------------
 # Cluster
@@ -67,9 +67,9 @@ variable "task_definitions" {
     memory                   = number
     network_mode             = optional(string, "awsvpc")
     requires_compatibilities = optional(list(string), ["FARGATE"])
-    execution_role_arn       = optional(string, null)  # null = auto-create
+    execution_role_arn       = optional(string, null) # null = auto-create
     task_role_arn            = optional(string, null)
-    container_definitions    = string   # JSON string of container definitions
+    container_definitions    = string # JSON string of container definitions
 
     volumes = optional(list(object({
       name      = string
@@ -100,11 +100,11 @@ variable "task_definitions" {
 variable "services" {
   description = "Map of ECS services."
   type = map(object({
-    task_definition_key = string
-    desired_count       = optional(number, 1)
-    launch_type         = optional(string, "FARGATE")
-    platform_version    = optional(string, "LATEST")
-    propagate_tags      = optional(string, "SERVICE")
+    task_definition_key    = string
+    desired_count          = optional(number, 1)
+    launch_type            = optional(string, "FARGATE")
+    platform_version       = optional(string, "LATEST")
+    propagate_tags         = optional(string, "SERVICE")
     enable_execute_command = optional(bool, false)
 
     network_configuration = object({
@@ -129,7 +129,7 @@ variable "services" {
     deployment_circuit_breaker = optional(object({
       enable   = bool
       rollback = bool
-    }), { enable = true; rollback = true })
+    }), { enable = true, rollback = true })
 
     deployment_minimum_healthy_percent = optional(number, 100)
     deployment_maximum_percent         = optional(number, 200)

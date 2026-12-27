@@ -28,8 +28,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # SQL Server edition — choose one:
 #   sqlserver-ee  : Enterprise Edition (BYOL or LI)
@@ -43,11 +43,11 @@ variable "sqlserver_edition" {
 variable "engine_version" {
   type    = string
   default = "15.00"
-}     # SQL Server 2019
+} # SQL Server 2019
 variable "instance_class" {
   type    = string
   default = "db.m5.xlarge"
-}   # min for SE/EE
+} # min for SE/EE
 
 # License model:
 #   license-included      : AWS provides the SQL Server license
@@ -73,7 +73,7 @@ variable "username" {
 variable "allocated_storage" {
   type    = number
   default = 200
-}   # min 200 GiB for SQL Server
+} # min 200 GiB for SQL Server
 variable "max_allocated_storage" {
   type    = number
   default = 1000

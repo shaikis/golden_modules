@@ -6,9 +6,9 @@ owner       = "platform-team"
 cost_center = "CC-100"
 
 repositories = {
-  api      = { scan_on_push = true; image_tag_mutability = "IMMUTABLE" }
-  frontend = { scan_on_push = true; image_tag_mutability = "IMMUTABLE" }
-  worker   = { scan_on_push = true; image_tag_mutability = "IMMUTABLE" }
+  api      = { scan_on_push = true, image_tag_mutability = "IMMUTABLE" }
+  frontend = { scan_on_push = true, image_tag_mutability = "IMMUTABLE" }
+  worker   = { scan_on_push = true, image_tag_mutability = "IMMUTABLE" }
 }
 
 push_principal_arns = [

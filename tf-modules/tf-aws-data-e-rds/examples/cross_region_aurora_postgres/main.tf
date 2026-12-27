@@ -20,8 +20,14 @@ terraform {
   }
 }
 
-provider "aws" { alias = "primary"; region = var.primary_region }
-provider "aws" { alias = "dr";      region = var.dr_region }
+provider "aws" {
+  alias  = "primary"
+  region = var.primary_region
+}
+provider "aws" {
+  alias  = "dr"
+  region = var.dr_region
+}
 
 locals {
   name = "${var.project}-${var.environment}-${var.name}"
@@ -162,11 +168,11 @@ resource "aws_rds_cluster_instance" "secondary" {
 # ---------------------------------------------------------------------------
 # Outputs
 # ---------------------------------------------------------------------------
-output "global_cluster_id"          { value = aws_rds_global_cluster.this.id }
-output "primary_cluster_id"         { value = aws_rds_cluster.primary.id }
-output "primary_cluster_endpoint"   { value = aws_rds_cluster.primary.endpoint }
-output "primary_reader_endpoint"    { value = aws_rds_cluster.primary.reader_endpoint }
-output "primary_secret_arn"         { value = aws_rds_cluster.primary.master_user_secret[0].secret_arn }
+output "global_cluster_id" { value = aws_rds_global_cluster.this.id }
+output "primary_cluster_id" { value = aws_rds_cluster.primary.id }
+output "primary_cluster_endpoint" { value = aws_rds_cluster.primary.endpoint }
+output "primary_reader_endpoint" { value = aws_rds_cluster.primary.reader_endpoint }
+output "primary_secret_arn" { value = aws_rds_cluster.primary.master_user_secret[0].secret_arn }
 
 output "secondary_cluster_id" {
   value = var.create_secondary_region ? aws_rds_cluster.secondary[0].id : null

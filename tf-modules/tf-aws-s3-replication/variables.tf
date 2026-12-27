@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 variable "source_bucket_name" {
   description = "Name of the source S3 bucket to create."
-  type = string
+  type        = string
 }
 variable "name_prefix" {
   type    = string
@@ -27,8 +27,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ---------------------------------------------------------------------------
 # Source bucket
@@ -58,9 +58,9 @@ variable "enable_mfa_delete" {
 variable "source_lifecycle_rules" {
   description = "Lifecycle rules for the source bucket."
   type = list(object({
-    id      = string
-    enabled = optional(bool, true)
-    expiration_days = optional(number, null)
+    id                                 = string
+    enabled                            = optional(bool, true)
+    expiration_days                    = optional(number, null)
     noncurrent_version_expiration_days = optional(number, 90)
     transitions = optional(list(object({
       days          = number
@@ -119,15 +119,15 @@ variable "enable_crr" {
 variable "crr_destinations" {
   description = "Map of CRR destinations. Key = rule name."
   type = map(object({
-    bucket_arn         = string          # ARN of existing destination bucket
-    region             = string
-    kms_key_id         = optional(string, null)
-    storage_class      = optional(string, "STANDARD")
-    prefix_filter      = optional(string, null)
-    delete_marker_replication = optional(bool, false)
-    replica_ownership  = optional(string, "Destination")  # Destination or Source
-    access_control_translation_owner = optional(string, null)  # Destination (if cross-account)
-    account            = optional(string, null)           # Dest account ID (cross-account)
+    bucket_arn                       = string # ARN of existing destination bucket
+    region                           = string
+    kms_key_id                       = optional(string, null)
+    storage_class                    = optional(string, "STANDARD")
+    prefix_filter                    = optional(string, null)
+    delete_marker_replication        = optional(bool, false)
+    replica_ownership                = optional(string, "Destination") # Destination or Source
+    access_control_translation_owner = optional(string, null)          # Destination (if cross-account)
+    account                          = optional(string, null)          # Dest account ID (cross-account)
   }))
   default = {}
 }

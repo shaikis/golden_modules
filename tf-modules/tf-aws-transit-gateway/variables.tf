@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ---------------------------------------------------------------------------
 # Transit Gateway
@@ -70,14 +70,14 @@ variable "transit_gateway_cidr_blocks" {
 variable "vpc_attachments" {
   description = "Map of VPC attachments. Key = attachment name."
   type = map(object({
-    vpc_id                          = string
-    subnet_ids                      = list(string)
-    dns_support                     = optional(string, "enable")
-    ipv6_support                    = optional(string, "disable")
-    appliance_mode_support          = optional(string, "disable")
+    vpc_id                                          = string
+    subnet_ids                                      = list(string)
+    dns_support                                     = optional(string, "enable")
+    ipv6_support                                    = optional(string, "disable")
+    appliance_mode_support                          = optional(string, "disable")
     transit_gateway_default_route_table_association = optional(bool, true)
     transit_gateway_default_route_table_propagation = optional(bool, true)
-    route_table_key                 = optional(string, null)  # key into tgw_route_tables
+    route_table_key                                 = optional(string, null) # key into tgw_route_tables
   }))
   default = {}
 }
@@ -96,10 +96,10 @@ variable "tgw_route_tables" {
 variable "tgw_routes" {
   description = "Static routes in TGW route tables."
   type = map(object({
-    route_table_key    = string
-    destination_cidr   = string
-    attachment_key     = optional(string, null)  # key into vpc_attachments or vpn_attachments
-    blackhole          = optional(bool, false)
+    route_table_key  = string
+    destination_cidr = string
+    attachment_key   = optional(string, null) # key into vpc_attachments or vpn_attachments
+    blackhole        = optional(bool, false)
   }))
   default = {}
 }
@@ -110,8 +110,8 @@ variable "tgw_routes" {
 variable "vpn_attachments" {
   description = "Map of VPN connections to attach to TGW. Requires aws_vpn_connection resources pre-created."
   type = map(object({
-    vpn_connection_id    = string
-    route_table_key      = optional(string, null)
+    vpn_connection_id = string
+    route_table_key   = optional(string, null)
   }))
   default = {}
 }
@@ -122,9 +122,9 @@ variable "vpn_attachments" {
 variable "dx_gateway_attachments" {
   description = "Map of Direct Connect Gateway association proposals."
   type = map(object({
-    dx_gateway_id           = string
+    dx_gateway_id               = string
     dx_gateway_owner_account_id = optional(string, null)
-    allowed_prefixes        = optional(list(string), [])
+    allowed_prefixes            = optional(list(string), [])
   }))
   default = {}
 }

@@ -1,12 +1,36 @@
 # Multi-region setup with SRR + CRR + AWS Backup + Object Lock
-provider "aws"          { alias = "primary"; region = var.primary_region }
-provider "aws"          { alias = "dr_west"; region = var.dr_west_region }
-provider "aws"          { alias = "dr_eu";   region = var.dr_eu_region }
+provider "aws" {
+  alias  = "primary"
+  region = var.primary_region
+}
+provider "aws" {
+  alias  = "dr_west"
+  region = var.dr_west_region
+}
+provider "aws" {
+  alias  = "dr_eu"
+  region = var.dr_eu_region
+}
 
 # KMS keys in each region
-module "kms_primary" { source = "../../../tf-aws-kms"; name = "s3-primary"; environment = var.environment; providers = { aws = aws.primary } }
-module "kms_dr_west" { source = "../../../tf-aws-kms"; name = "s3-dr-west"; environment = var.environment; providers = { aws = aws.dr_west } }
-module "kms_dr_eu"   { source = "../../../tf-aws-kms"; name = "s3-dr-eu";   environment = var.environment; providers = { aws = aws.dr_eu } }
+module "kms_primary" {
+  source      = "../../../tf-aws-kms"
+  name        = "s3-primary"
+  environment = var.environment
+  providers   = { aws = aws.primary }
+}
+module "kms_dr_west" {
+  source      = "../../../tf-aws-kms"
+  name        = "s3-dr-west"
+  environment = var.environment
+  providers   = { aws = aws.dr_west }
+}
+module "kms_dr_eu" {
+  source      = "../../../tf-aws-kms"
+  name        = "s3-dr-eu"
+  environment = var.environment
+  providers   = { aws = aws.dr_eu }
+}
 
 # Pre-create DR destination buckets (versioning required for CRR destination)
 module "s3_dr_west" {
@@ -47,10 +71,10 @@ module "s3_platform" {
   enable_crr = var.enable_crr
   crr_destinations = {
     dr_us_west = {
-      bucket_arn    = module.s3_dr_west.bucket_arn
-      region        = var.dr_west_region
-      kms_key_id    = module.kms_dr_west.key_arn
-      storage_class = "STANDARD_IA"
+      bucket_arn                = module.s3_dr_west.bucket_arn
+      region                    = var.dr_west_region
+      kms_key_id                = module.kms_dr_west.key_arn
+      storage_class             = "STANDARD_IA"
       delete_marker_replication = true
     }
     dr_eu_west = {
@@ -58,7 +82,7 @@ module "s3_platform" {
       region        = var.dr_eu_region
       kms_key_id    = module.kms_dr_eu.key_arn
       storage_class = "GLACIER"
-      prefix_filter = "critical/"  # only replicate this prefix
+      prefix_filter = "critical/" # only replicate this prefix
     }
   }
 
@@ -75,6 +99,6 @@ module "s3_platform" {
   tags = var.tags
 }
 
-output "source_bucket_arn"     { value = module.s3_platform.source_bucket_arn }
+output "source_bucket_arn" { value = module.s3_platform.source_bucket_arn }
 output "srr_backup_bucket_arn" { value = module.s3_platform.srr_bucket_arn }
-output "replication_role_arn"  { value = module.s3_platform.replication_role_arn }
+output "replication_role_arn" { value = module.s3_platform.replication_role_arn }

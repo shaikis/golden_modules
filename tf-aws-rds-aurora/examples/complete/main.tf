@@ -1,8 +1,24 @@
-provider "aws" { alias = "primary"; region = var.aws_region_primary }
-provider "aws" { alias = "dr";      region = var.aws_region_dr }
+provider "aws" {
+  alias  = "primary"
+  region = var.aws_region_primary
+}
+provider "aws" {
+  alias  = "dr"
+  region = var.aws_region_dr
+}
 
-module "kms_primary" { source = "../../../tf-aws-kms"; name = "aurora-primary"; environment = var.environment; providers = { aws = aws.primary } }
-module "kms_dr"      { source = "../../../tf-aws-kms"; name = "aurora-dr";      environment = var.environment; providers = { aws = aws.dr } }
+module "kms_primary" {
+  source      = "../../../tf-aws-kms"
+  name        = "aurora-primary"
+  environment = var.environment
+  providers   = { aws = aws.primary }
+}
+module "kms_dr" {
+  source      = "../../../tf-aws-kms"
+  name        = "aurora-dr"
+  environment = var.environment
+  providers   = { aws = aws.dr }
+}
 
 # ---- Primary Aurora Cluster (writes) ----
 module "aurora_primary" {
@@ -93,7 +109,7 @@ module "aurora_serverless" {
   engine         = var.engine
   engine_version = var.engine_version
 
-  serverlessv2_scaling = [{ min_capacity = 0.5; max_capacity = 32 }]
+  serverlessv2_scaling = [{ min_capacity = 0.5, max_capacity = 32 }]
   cluster_instances    = { "1" = { instance_class = "db.serverless" } }
 
   db_subnet_group_name   = var.db_subnet_group_name
@@ -105,8 +121,8 @@ module "aurora_serverless" {
   tags = var.tags
 }
 
-output "primary_endpoint"   { value = module.aurora_primary.cluster_endpoint }
-output "primary_reader_ep"  { value = module.aurora_primary.cluster_reader_endpoint }
-output "dr_endpoint"        { value = module.aurora_dr.cluster_endpoint }
-output "serverless_ep"      { value = module.aurora_serverless.cluster_endpoint }
-output "secret_arn"         { value = module.aurora_primary.cluster_master_user_secret_arn }
+output "primary_endpoint" { value = module.aurora_primary.cluster_endpoint }
+output "primary_reader_ep" { value = module.aurora_primary.cluster_reader_endpoint }
+output "dr_endpoint" { value = module.aurora_dr.cluster_endpoint }
+output "serverless_ep" { value = module.aurora_serverless.cluster_endpoint }
+output "secret_arn" { value = module.aurora_primary.cluster_master_user_secret_arn }

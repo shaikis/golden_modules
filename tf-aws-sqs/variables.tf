@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "fifo_queue" {
   type    = bool
@@ -53,7 +53,7 @@ variable "message_retention_seconds" {
 variable "max_message_size" {
   type    = number
   default = 262144
-}  # 256 KB
+} # 256 KB
 variable "delay_seconds" {
   type    = number
   default = 0

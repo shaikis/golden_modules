@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ---------------------------------------------------------------------------
 # Engine
@@ -111,18 +111,18 @@ variable "instance_class" {
 variable "cluster_instances" {
   description = "Map of Aurora cluster instances. Key = instance suffix."
   type = map(object({
-    instance_class              = optional(string, null)  # overrides cluster default
-    publicly_accessible         = optional(bool, false)
-    availability_zone           = optional(string, null)
-    auto_minor_version_upgrade  = optional(bool, true)
+    instance_class               = optional(string, null) # overrides cluster default
+    publicly_accessible          = optional(bool, false)
+    availability_zone            = optional(string, null)
+    auto_minor_version_upgrade   = optional(bool, true)
     performance_insights_enabled = optional(bool, true)
     monitoring_interval          = optional(number, 60)
     promotion_tier               = optional(number, 0)
     preferred_maintenance_window = optional(string, null)
   }))
   default = {
-    "1" = {}  # writer
-    "2" = {}  # reader
+    "1" = {} # writer
+    "2" = {} # reader
   }
 }
 
@@ -187,7 +187,7 @@ variable "copy_tags_to_snapshot" {
 variable "backtrack_window" {
   type    = number
   default = 0
-}  # aurora-mysql only
+} # aurora-mysql only
 
 # ---------------------------------------------------------------------------
 # Protection

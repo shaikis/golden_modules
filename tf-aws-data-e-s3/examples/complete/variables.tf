@@ -20,8 +20,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # KMS variables
 variable "kms_name" {
@@ -147,8 +147,8 @@ variable "lifecycle_rules" {
       id      = "transition-to-ia"
       enabled = true
       transition = [
-        { days = 30,  storage_class = "STANDARD_IA" },
-        { days = 90,  storage_class = "GLACIER" },
+        { days = 30, storage_class = "STANDARD_IA" },
+        { days = 90, storage_class = "GLACIER" },
         { days = 365, storage_class = "DEEP_ARCHIVE" },
       ]
       noncurrent_version_expiration = {
@@ -176,7 +176,7 @@ variable "intelligent_tiering_configurations" {
     {
       name = "entire-bucket"
       tierings = [
-        { access_tier = "ARCHIVE_ACCESS",      days = 90 },
+        { access_tier = "ARCHIVE_ACCESS", days = 90 },
         { access_tier = "DEEP_ARCHIVE_ACCESS", days = 180 },
       ]
     }
