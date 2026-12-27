@@ -1,6 +1,10 @@
 provider "aws" { region = var.aws_region }
 
-module "kms" { source = "../../../tf-aws-kms"; name = "rds-${var.environment}"; environment = var.environment }
+module "kms" {
+  source      = "../../../tf-aws-kms"
+  name        = "rds-${var.environment}"
+  environment = var.environment
+}
 
 module "rds" {
   source      = "../../"
@@ -15,8 +19,8 @@ module "rds" {
   engine_version = var.engine_version
   instance_class = var.instance_class
 
-  db_name  = var.db_name
-  username = var.username
+  db_name                       = var.db_name
+  username                      = var.username
   manage_master_user_password   = var.manage_master_user_password
   master_user_secret_kms_key_id = module.kms.key_arn
 
@@ -51,5 +55,5 @@ module "rds" {
   tags = var.tags
 }
 
-output "endpoint"   { value = module.rds.db_instance_endpoint }
+output "endpoint" { value = module.rds.db_instance_endpoint }
 output "secret_arn" { value = module.rds.db_master_user_secret_arn }

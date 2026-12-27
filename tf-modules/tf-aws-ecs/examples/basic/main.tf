@@ -11,10 +11,10 @@ module "ecs" {
       cpu    = var.task_cpu
       memory = var.task_memory
       container_definitions = jsonencode([{
-        name      = "web"
-        image     = var.container_image
-        essential = true
-        portMappings = [{ containerPort = var.container_port; protocol = "tcp" }]
+        name         = "web"
+        image        = var.container_image
+        essential    = true
+        portMappings = [{ containerPort = var.container_port, protocol = "tcp" }]
         logConfiguration = {
           logDriver = "awslogs"
           options = {

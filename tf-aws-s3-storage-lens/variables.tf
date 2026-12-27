@@ -79,7 +79,7 @@ variable "data_export" {
   default = null
 
   validation {
-    condition = var.data_export == null || var.data_export.s3_bucket_destination == null || var.data_export.s3_bucket_destination.encryption == null || (
+    condition = var.data_export == null ? true : var.data_export.s3_bucket_destination == null ? true : var.data_export.s3_bucket_destination.encryption == null ? true : (
       contains(["SSE-S3", "SSE-KMS"], var.data_export.s3_bucket_destination.encryption.type) &&
       (
         var.data_export.s3_bucket_destination.encryption.type != "SSE-KMS" ||

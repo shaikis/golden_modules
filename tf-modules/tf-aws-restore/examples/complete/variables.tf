@@ -28,15 +28,15 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # When iam_role_arn is set, create_iam_role is automatically treated as false
 # When sns_topic_arn is set, create_sns_topic is automatically treated as false
 variable "create_iam_role" {
   type    = bool
   default = true
-}   # auto-create by default
+} # auto-create by default
 variable "iam_role_arn" {
   type    = string
   default = null
@@ -65,7 +65,7 @@ variable "enable_fsx_restore" {
 variable "create_sns_topic" {
   type    = bool
   default = false
-}  # opt-in
+} # opt-in
 variable "sns_topic_arn" {
   type    = string
   default = null

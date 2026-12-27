@@ -1,10 +1,28 @@
-variable "name"        { type = string }
-variable "name_prefix" { type = string; default = "" }
-variable "environment" { type = string; default = "dev" }
-variable "project"     { type = string; default = "" }
-variable "owner"       { type = string; default = "" }
-variable "cost_center" { type = string; default = "" }
-variable "tags"        { type = map(string); default = {} }
+variable "name" { type = string }
+variable "name_prefix" {
+  type    = string
+  default = ""
+}
+variable "environment" {
+  type    = string
+  default = "dev"
+}
+variable "project" {
+  type    = string
+  default = ""
+}
+variable "owner" {
+  type    = string
+  default = ""
+}
+variable "cost_center" {
+  type    = string
+  default = ""
+}
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
 
 # ---------------------------------------------------------------------------
 # Agent — EC2-based DataSync agent with automated activation
@@ -34,17 +52,17 @@ variable "agents" {
       additional_tags       — (optional) extra tags on the EC2 instance
   EOT
   type = map(object({
-    ami_id               = string
-    instance_type        = optional(string, "m5.2xlarge")
-    subnet_id            = string
-    security_group_ids   = list(string)
-    iam_instance_profile = string
-    vpc_id               = string
-    activation_region    = optional(string, null) # defaults to current region
+    ami_id                = string
+    instance_type         = optional(string, "m5.2xlarge")
+    subnet_id             = string
+    security_group_ids    = list(string)
+    iam_instance_profile  = string
+    vpc_id                = string
+    activation_region     = optional(string, null) # defaults to current region
     private_link_endpoint = optional(string, null)
-    name                 = optional(string, null)
-    key_name             = optional(string, null)
-    additional_tags      = optional(map(string), {})
+    name                  = optional(string, null)
+    key_name              = optional(string, null)
+    additional_tags       = optional(map(string), {})
   }))
   default = {}
 }
@@ -87,11 +105,11 @@ variable "s3_locations" {
       agent_arns          — (optional) list of agent ARNs for S3 on Outposts
   EOT
   type = map(object({
-    s3_bucket_arn    = string
-    subdirectory     = optional(string, "/")
-    s3_storage_class = optional(string, "STANDARD")
+    s3_bucket_arn                    = string
+    subdirectory                     = optional(string, "/")
+    s3_storage_class                 = optional(string, "STANDARD")
     s3_config_bucket_access_role_arn = string
-    agent_arns       = optional(list(string), [])
+    agent_arns                       = optional(list(string), [])
   }))
   default = {}
 }
@@ -114,9 +132,9 @@ variable "efs_locations" {
       subnet_arn          = string
       security_group_arns = list(string)
     })
-    in_transit_encryption           = optional(string, "TLS1_2")
-    access_point_arn                = optional(string, null)
-    file_system_access_role_arn     = optional(string, null)
+    in_transit_encryption       = optional(string, "TLS1_2")
+    access_point_arn            = optional(string, null)
+    file_system_access_role_arn = optional(string, null)
   }))
   default = {}
 }
@@ -336,11 +354,11 @@ variable "tasks" {
     cloudwatch_log_group_arn  = optional(string, null)
 
     task_report_config = optional(object({
-      s3_bucket_arn     = string
-      s3_subdirectory   = optional(string, "reports/")
+      s3_bucket_arn             = string
+      s3_subdirectory           = optional(string, "reports/")
       s3_bucket_access_role_arn = string
-      output_type       = optional(string, "STANDARD")    # STANDARD | CUSTOM
-      report_level      = optional(string, "ERRORS_ONLY") # ERRORS_ONLY | SUCCESSES_AND_ERRORS
+      output_type               = optional(string, "STANDARD")    # STANDARD | CUSTOM
+      report_level              = optional(string, "ERRORS_ONLY") # ERRORS_ONLY | SUCCESSES_AND_ERRORS
     }), null)
 
     options = optional(object({

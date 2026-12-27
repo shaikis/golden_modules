@@ -19,8 +19,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ===========================================================================
 # SCALE-IN PROTECTION (per instance)

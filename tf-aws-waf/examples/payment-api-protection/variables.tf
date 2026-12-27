@@ -1,8 +1,23 @@
-variable "name"        { type = string; default = "acme-pay" }
-variable "environment" { type = string; default = "prod" }
-variable "project"     { type = string; default = "realtime-payments" }
-variable "owner"       { type = string; default = "payments-security" }
-variable "cost_center" { type = string; default = "CC-PAYMENTS" }
+variable "name" {
+  type    = string
+  default = "acme-pay"
+}
+variable "environment" {
+  type    = string
+  default = "prod"
+}
+variable "project" {
+  type    = string
+  default = "realtime-payments"
+}
+variable "owner" {
+  type    = string
+  default = "payments-security"
+}
+variable "cost_center" {
+  type    = string
+  default = "CC-PAYMENTS"
+}
 
 variable "trusted_partner_cidrs" {
   type        = list(string)

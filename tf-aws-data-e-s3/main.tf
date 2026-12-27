@@ -235,7 +235,7 @@ data "aws_iam_policy_document" "deny_insecure_transport" {
       type        = "*"
       identifiers = ["*"]
     }
-    actions   = ["s3:*"]
+    actions = ["s3:*"]
     resources = [
       aws_s3_bucket.this.arn,
       "${aws_s3_bucket.this.arn}/*",
@@ -258,7 +258,7 @@ data "aws_iam_policy_document" "require_latest_tls" {
       type        = "*"
       identifiers = ["*"]
     }
-    actions   = ["s3:*"]
+    actions = ["s3:*"]
     resources = [
       aws_s3_bucket.this.arn,
       "${aws_s3_bucket.this.arn}/*",
@@ -375,10 +375,7 @@ resource "aws_s3_bucket_intelligent_tiering_configuration" "this" {
     for_each = each.value.filter != null ? [each.value.filter] : []
     content {
       prefix = filter.value.prefix
-      dynamic "tag" {
-        for_each = filter.value.tags
-        content { key = tag.key; value = tag.value }
-      }
+      tags   = filter.value.tags
     }
   }
 

@@ -174,7 +174,7 @@ variable "origins" {
     # VPC origin (for private ALB / ECS / EC2 not internet-accessible)
     vpc_origin_config:
       vpc_origin_id              - VPC origin resource ID
-      origin_ssl_protocols       - TLS versions for VPC origin
+      origin_ssl_protocols       - Accepted for compatibility; has no effect for VPC origins (the provider does not support it here)
   EOT
   type = list(object({
     origin_id           = string

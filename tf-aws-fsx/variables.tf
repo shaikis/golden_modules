@@ -160,14 +160,14 @@ variable "ontap" {
   default = null
 
   validation {
-    condition = var.ontap == null || (
+    condition = var.ontap == null ? true : (
       var.ontap.fsx_admin_password == null && var.ontap.fsx_admin_password_secret_id != null
     )
     error_message = "When ontap is configured, fsxadmin must be fetched from Secrets Manager using ontap.fsx_admin_password_secret_id. Plaintext ontap.fsx_admin_password is not supported."
   }
 
   validation {
-    condition = var.ontap == null || alltrue([
+    condition = var.ontap == null ? true : alltrue([
       for svm in values(var.ontap.svms) :
       (svm.svm_admin_password != null || svm.svm_admin_password_secret_id != null) &&
       (
@@ -335,7 +335,7 @@ variable "ontap_snapmirror" {
   sensitive = true # contains ONTAP admin passwords
 
   validation {
-    condition = var.ontap_snapmirror == null || (
+    condition = var.ontap_snapmirror == null ? true : (
       var.ontap_snapmirror.source_admin_password == null &&
       var.ontap_snapmirror.destination_admin_password == null &&
       var.ontap_snapmirror.source_admin_password_secret_id != null &&

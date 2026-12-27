@@ -18,8 +18,14 @@ terraform {
   }
 }
 
-provider "aws" { alias = "primary"; region = var.primary_region }
-provider "aws" { alias = "dr";      region = var.dr_region }
+provider "aws" {
+  alias  = "primary"
+  region = var.primary_region
+}
+provider "aws" {
+  alias  = "dr"
+  region = var.dr_region
+}
 
 module "rds_primary" {
   source    = "../../"
@@ -32,10 +38,10 @@ module "rds_primary" {
   cost_center = var.cost_center
   tags        = var.tags
 
-  engine         = var.oracle_edition    # oracle-ee | oracle-ee-cdb | oracle-se2 | oracle-se2-cdb
+  engine         = var.oracle_edition # oracle-ee | oracle-ee-cdb | oracle-se2 | oracle-se2-cdb
   engine_version = var.engine_version
   instance_class = var.instance_class
-  license_model  = var.license_model    # bring-your-own-license | license-included
+  license_model  = var.license_model # bring-your-own-license | license-included
 
   # Oracle does not use db_name at instance creation
   db_name            = null
@@ -67,9 +73,9 @@ module "rds_primary" {
   delete_automated_backups         = false
   deletion_protection              = var.deletion_protection
 
-  monitoring_interval          = var.monitoring_interval
-  create_monitoring_role       = var.monitoring_interval > 0 ? true : false
-  performance_insights_enabled = var.performance_insights_enabled
+  monitoring_interval             = var.monitoring_interval
+  create_monitoring_role          = var.monitoring_interval > 0 ? true : false
+  performance_insights_enabled    = var.performance_insights_enabled
   enabled_cloudwatch_logs_exports = var.enabled_cloudwatch_logs_exports
 
   create_parameter_group = var.create_parameter_group
@@ -117,9 +123,9 @@ module "rds_replica" {
   performance_insights_enabled = var.performance_insights_enabled
 }
 
-output "primary_instance_id"   { value = module.rds_primary.db_instance_id }
-output "primary_endpoint"      { value = module.rds_primary.db_instance_endpoint }
-output "primary_secret_arn"    { value = module.rds_primary.db_master_user_secret_arn }
+output "primary_instance_id" { value = module.rds_primary.db_instance_id }
+output "primary_endpoint" { value = module.rds_primary.db_instance_endpoint }
+output "primary_secret_arn" { value = module.rds_primary.db_master_user_secret_arn }
 output "backup_replication_id" { value = var.enable_automated_backup_replication ? aws_db_instance_automated_backups_replication.this[0].id : null }
-output "replica_instance_id"   { value = var.create_cross_region_replica ? module.rds_replica[0].db_instance_id : null }
-output "replica_endpoint"      { value = var.create_cross_region_replica ? module.rds_replica[0].db_instance_endpoint : null }
+output "replica_instance_id" { value = var.create_cross_region_replica ? module.rds_replica[0].db_instance_id : null }
+output "replica_endpoint" { value = var.create_cross_region_replica ? module.rds_replica[0].db_instance_endpoint : null }

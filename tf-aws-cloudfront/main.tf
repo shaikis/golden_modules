@@ -28,7 +28,7 @@ resource "aws_cloudfront_function" "this" {
 # REAL-TIME LOG CONFIGURATION (Kinesis streaming of viewer request data)
 # ===========================================================================
 resource "aws_iam_role" "realtime_log" {
-  count = var.realtime_log_config != null && var.realtime_log_config.iam_role_arn == null ? 1 : 0
+  count = var.realtime_log_config != null && try(var.realtime_log_config.iam_role_arn, null) == null ? 1 : 0
   name  = "${local.name}-cf-realtime-log-role"
 
   assume_role_policy = jsonencode({
@@ -43,7 +43,7 @@ resource "aws_iam_role" "realtime_log" {
 }
 
 resource "aws_iam_role_policy" "realtime_log" {
-  count = var.realtime_log_config != null && var.realtime_log_config.iam_role_arn == null ? 1 : 0
+  count = var.realtime_log_config != null && try(var.realtime_log_config.iam_role_arn, null) == null ? 1 : 0
   name  = "kinesis-put-records"
   role  = aws_iam_role.realtime_log[0].id
   policy = jsonencode({
@@ -100,7 +100,7 @@ resource "aws_cloudfront_distribution" "this" {
       # OAC (modern S3 access — preferred)
       origin_access_control_id = (
         origin.value.s3_origin_config != null &&
-        origin.value.s3_origin_config.origin_access_control_id != null
+        try(origin.value.s3_origin_config.origin_access_control_id, null) != null
         ? origin.value.s3_origin_config.origin_access_control_id
         : null
       )
@@ -122,8 +122,8 @@ resource "aws_cloudfront_distribution" "this" {
       dynamic "s3_origin_config" {
         for_each = (
           origin.value.s3_origin_config != null &&
-          origin.value.s3_origin_config.origin_access_identity != null &&
-          origin.value.s3_origin_config.origin_access_identity != ""
+          try(origin.value.s3_origin_config.origin_access_identity, null) != null &&
+          try(origin.value.s3_origin_config.origin_access_identity, null) != ""
           ? [origin.value.s3_origin_config] : []
         )
         content {
@@ -153,8 +153,7 @@ resource "aws_cloudfront_distribution" "this" {
       dynamic "vpc_origin_config" {
         for_each = origin.value.vpc_origin_config != null ? [origin.value.vpc_origin_config] : []
         content {
-          vpc_origin_id        = vpc_origin_config.value.vpc_origin_id
-          origin_ssl_protocols = vpc_origin_config.value.origin_ssl_protocols
+          vpc_origin_id = vpc_origin_config.value.vpc_origin_id
         }
       }
     }

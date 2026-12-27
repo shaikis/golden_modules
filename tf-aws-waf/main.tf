@@ -5,7 +5,7 @@ resource "aws_wafv2_ip_set" "this" {
   for_each = var.ip_sets
 
   name               = coalesce(each.value.name, "${local.name}-${each.key}")
-  description        = each.value.description
+  description        = each.value.description != "" ? each.value.description : null
   scope              = var.scope
   ip_address_version = each.value.ip_address_version
   addresses          = each.value.addresses
@@ -20,7 +20,7 @@ resource "aws_wafv2_regex_pattern_set" "this" {
   for_each = var.regex_pattern_sets
 
   name        = coalesce(each.value.name, "${local.name}-${each.key}")
-  description = each.value.description
+  description = each.value.description != "" ? each.value.description : null
   scope       = var.scope
 
   dynamic "regular_expression" {
@@ -38,15 +38,10 @@ resource "aws_wafv2_regex_pattern_set" "this" {
 # ===========================================================================
 resource "aws_wafv2_web_acl" "this" {
   name        = local.name
-  description = var.description
+  description = var.description != "" ? var.description : null
   scope       = var.scope
 
-  dynamic "token_domains" {
-    for_each = length(var.token_domains) > 0 ? [var.token_domains] : []
-    content {
-      token_domains = token_domains.value
-    }
-  }
+  token_domains = length(var.token_domains) > 0 ? var.token_domains : null
 
   default_action {
     dynamic "allow" {
@@ -94,23 +89,40 @@ resource "aws_wafv2_web_acl" "this" {
           vendor_name = rule.value.vendor_name
           version     = rule.value.version
 
-          dynamic "excluded_rule" {
-            for_each = rule.value.excluded_rules
-            content {
-              name = excluded_rule.value
-            }
-          }
-
+          # excluded_rule was removed in AWS provider v5; an excluded rule is a rule overridden to count.
           dynamic "rule_action_override" {
-            for_each = rule.value.rule_action_overrides
+            for_each = concat(
+              rule.value.rule_action_overrides,
+              [
+                for r in rule.value.excluded_rules : {
+                  name   = r
+                  action = "count"
+                } if !contains([for o in rule.value.rule_action_overrides : o.name], r)
+              ]
+            )
             content {
               name = rule_action_override.value.name
               action_to_use {
-                dynamic "allow"     { for_each = rule_action_override.value.action == "allow"     ? [1] : []; content {} }
-                dynamic "block"     { for_each = rule_action_override.value.action == "block"     ? [1] : []; content {} }
-                dynamic "count"     { for_each = rule_action_override.value.action == "count"     ? [1] : []; content {} }
-                dynamic "captcha"   { for_each = rule_action_override.value.action == "captcha"   ? [1] : []; content {} }
-                dynamic "challenge" { for_each = rule_action_override.value.action == "challenge" ? [1] : []; content {} }
+                dynamic "allow" {
+                  for_each = rule_action_override.value.action == "allow" ? [1] : []
+                  content {}
+                }
+                dynamic "block" {
+                  for_each = rule_action_override.value.action == "block" ? [1] : []
+                  content {}
+                }
+                dynamic "count" {
+                  for_each = rule_action_override.value.action == "count" ? [1] : []
+                  content {}
+                }
+                dynamic "captcha" {
+                  for_each = rule_action_override.value.action == "captcha" ? [1] : []
+                  content {}
+                }
+                dynamic "challenge" {
+                  for_each = rule_action_override.value.action == "challenge" ? [1] : []
+                  content {}
+                }
               }
             }
           }
@@ -135,10 +147,22 @@ resource "aws_wafv2_web_acl" "this" {
       priority = rule.value.priority
 
       action {
-        dynamic "block"     { for_each = rule.value.action == "block"     ? [1] : []; content {} }
-        dynamic "count"     { for_each = rule.value.action == "count"     ? [1] : []; content {} }
-        dynamic "captcha"   { for_each = rule.value.action == "captcha"   ? [1] : []; content {} }
-        dynamic "challenge" { for_each = rule.value.action == "challenge" ? [1] : []; content {} }
+        dynamic "block" {
+          for_each = rule.value.action == "block" ? [1] : []
+          content {}
+        }
+        dynamic "count" {
+          for_each = rule.value.action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "captcha" {
+          for_each = rule.value.action == "captcha" ? [1] : []
+          content {}
+        }
+        dynamic "challenge" {
+          for_each = rule.value.action == "challenge" ? [1] : []
+          content {}
+        }
       }
 
       statement {
@@ -174,11 +198,26 @@ resource "aws_wafv2_web_acl" "this" {
       priority = rule.value.priority
 
       action {
-        dynamic "allow"     { for_each = rule.value.action == "allow"     ? [1] : []; content {} }
-        dynamic "block"     { for_each = rule.value.action == "block"     ? [1] : []; content {} }
-        dynamic "count"     { for_each = rule.value.action == "count"     ? [1] : []; content {} }
-        dynamic "captcha"   { for_each = rule.value.action == "captcha"   ? [1] : []; content {} }
-        dynamic "challenge" { for_each = rule.value.action == "challenge" ? [1] : []; content {} }
+        dynamic "allow" {
+          for_each = rule.value.action == "allow" ? [1] : []
+          content {}
+        }
+        dynamic "block" {
+          for_each = rule.value.action == "block" ? [1] : []
+          content {}
+        }
+        dynamic "count" {
+          for_each = rule.value.action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "captcha" {
+          for_each = rule.value.action == "captcha" ? [1] : []
+          content {}
+        }
+        dynamic "challenge" {
+          for_each = rule.value.action == "challenge" ? [1] : []
+          content {}
+        }
       }
 
       statement {
@@ -233,11 +272,26 @@ resource "aws_wafv2_web_acl" "this" {
       priority = rule.value.priority
 
       action {
-        dynamic "allow"     { for_each = rule.value.action == "allow"     ? [1] : []; content {} }
-        dynamic "block"     { for_each = rule.value.action == "block"     ? [1] : []; content {} }
-        dynamic "count"     { for_each = rule.value.action == "count"     ? [1] : []; content {} }
-        dynamic "captcha"   { for_each = rule.value.action == "captcha"   ? [1] : []; content {} }
-        dynamic "challenge" { for_each = rule.value.action == "challenge" ? [1] : []; content {} }
+        dynamic "allow" {
+          for_each = rule.value.action == "allow" ? [1] : []
+          content {}
+        }
+        dynamic "block" {
+          for_each = rule.value.action == "block" ? [1] : []
+          content {}
+        }
+        dynamic "count" {
+          for_each = rule.value.action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "captcha" {
+          for_each = rule.value.action == "captcha" ? [1] : []
+          content {}
+        }
+        dynamic "challenge" {
+          for_each = rule.value.action == "challenge" ? [1] : []
+          content {}
+        }
       }
 
       statement {
@@ -285,11 +339,26 @@ resource "aws_wafv2_web_acl" "this" {
       priority = rule.value.priority
 
       action {
-        dynamic "allow"     { for_each = rule.value.action == "allow"     ? [1] : []; content {} }
-        dynamic "block"     { for_each = rule.value.action == "block"     ? [1] : []; content {} }
-        dynamic "count"     { for_each = rule.value.action == "count"     ? [1] : []; content {} }
-        dynamic "captcha"   { for_each = rule.value.action == "captcha"   ? [1] : []; content {} }
-        dynamic "challenge" { for_each = rule.value.action == "challenge" ? [1] : []; content {} }
+        dynamic "allow" {
+          for_each = rule.value.action == "allow" ? [1] : []
+          content {}
+        }
+        dynamic "block" {
+          for_each = rule.value.action == "block" ? [1] : []
+          content {}
+        }
+        dynamic "count" {
+          for_each = rule.value.action == "count" ? [1] : []
+          content {}
+        }
+        dynamic "captcha" {
+          for_each = rule.value.action == "captcha" ? [1] : []
+          content {}
+        }
+        dynamic "challenge" {
+          for_each = rule.value.action == "challenge" ? [1] : []
+          content {}
+        }
       }
 
       statement {
@@ -300,11 +369,26 @@ resource "aws_wafv2_web_acl" "this" {
             search_string         = byte_match_statement.value.search_string
             positional_constraint = byte_match_statement.value.positional_constraint
             field_to_match {
-              dynamic "all_query_arguments" { for_each = byte_match_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []; content {} }
-              dynamic "body"               { for_each = byte_match_statement.value.field_to_match_type == "BODY"           ? [1] : []; content {} }
-              dynamic "method"             { for_each = byte_match_statement.value.field_to_match_type == "METHOD"         ? [1] : []; content {} }
-              dynamic "query_string"       { for_each = byte_match_statement.value.field_to_match_type == "QUERY_STRING"   ? [1] : []; content {} }
-              dynamic "uri_path"           { for_each = byte_match_statement.value.field_to_match_type == "URI_PATH"       ? [1] : []; content {} }
+              dynamic "all_query_arguments" {
+                for_each = byte_match_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []
+                content {}
+              }
+              dynamic "body" {
+                for_each = byte_match_statement.value.field_to_match_type == "BODY" ? [1] : []
+                content {}
+              }
+              dynamic "method" {
+                for_each = byte_match_statement.value.field_to_match_type == "METHOD" ? [1] : []
+                content {}
+              }
+              dynamic "query_string" {
+                for_each = byte_match_statement.value.field_to_match_type == "QUERY_STRING" ? [1] : []
+                content {}
+              }
+              dynamic "uri_path" {
+                for_each = byte_match_statement.value.field_to_match_type == "URI_PATH" ? [1] : []
+                content {}
+              }
               dynamic "single_header" {
                 for_each = byte_match_statement.value.field_to_match_type == "SINGLE_HEADER" ? [1] : []
                 content { name = lower(byte_match_statement.value.header_name) }
@@ -325,10 +409,22 @@ resource "aws_wafv2_web_acl" "this" {
           for_each = rule.value.sqli_match_statement != null ? [rule.value.sqli_match_statement] : []
           content {
             field_to_match {
-              dynamic "all_query_arguments" { for_each = sqli_match_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []; content {} }
-              dynamic "body"               { for_each = sqli_match_statement.value.field_to_match_type == "BODY"           ? [1] : []; content {} }
-              dynamic "query_string"       { for_each = sqli_match_statement.value.field_to_match_type == "QUERY_STRING"   ? [1] : []; content {} }
-              dynamic "uri_path"           { for_each = sqli_match_statement.value.field_to_match_type == "URI_PATH"       ? [1] : []; content {} }
+              dynamic "all_query_arguments" {
+                for_each = sqli_match_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []
+                content {}
+              }
+              dynamic "body" {
+                for_each = sqli_match_statement.value.field_to_match_type == "BODY" ? [1] : []
+                content {}
+              }
+              dynamic "query_string" {
+                for_each = sqli_match_statement.value.field_to_match_type == "QUERY_STRING" ? [1] : []
+                content {}
+              }
+              dynamic "uri_path" {
+                for_each = sqli_match_statement.value.field_to_match_type == "URI_PATH" ? [1] : []
+                content {}
+              }
               dynamic "single_header" {
                 for_each = sqli_match_statement.value.field_to_match_type == "SINGLE_HEADER" ? [1] : []
                 content { name = lower(sqli_match_statement.value.header_name) }
@@ -349,10 +445,22 @@ resource "aws_wafv2_web_acl" "this" {
           for_each = rule.value.xss_match_statement != null ? [rule.value.xss_match_statement] : []
           content {
             field_to_match {
-              dynamic "all_query_arguments" { for_each = xss_match_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []; content {} }
-              dynamic "body"               { for_each = xss_match_statement.value.field_to_match_type == "BODY"           ? [1] : []; content {} }
-              dynamic "query_string"       { for_each = xss_match_statement.value.field_to_match_type == "QUERY_STRING"   ? [1] : []; content {} }
-              dynamic "uri_path"           { for_each = xss_match_statement.value.field_to_match_type == "URI_PATH"       ? [1] : []; content {} }
+              dynamic "all_query_arguments" {
+                for_each = xss_match_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []
+                content {}
+              }
+              dynamic "body" {
+                for_each = xss_match_statement.value.field_to_match_type == "BODY" ? [1] : []
+                content {}
+              }
+              dynamic "query_string" {
+                for_each = xss_match_statement.value.field_to_match_type == "QUERY_STRING" ? [1] : []
+                content {}
+              }
+              dynamic "uri_path" {
+                for_each = xss_match_statement.value.field_to_match_type == "URI_PATH" ? [1] : []
+                content {}
+              }
               dynamic "single_header" {
                 for_each = xss_match_statement.value.field_to_match_type == "SINGLE_HEADER" ? [1] : []
                 content { name = lower(xss_match_statement.value.header_name) }
@@ -375,9 +483,18 @@ resource "aws_wafv2_web_acl" "this" {
             comparison_operator = size_constraint_statement.value.comparison_operator
             size                = size_constraint_statement.value.size
             field_to_match {
-              dynamic "body"         { for_each = size_constraint_statement.value.field_to_match_type == "BODY"         ? [1] : []; content {} }
-              dynamic "query_string" { for_each = size_constraint_statement.value.field_to_match_type == "QUERY_STRING" ? [1] : []; content {} }
-              dynamic "uri_path"     { for_each = size_constraint_statement.value.field_to_match_type == "URI_PATH"     ? [1] : []; content {} }
+              dynamic "body" {
+                for_each = size_constraint_statement.value.field_to_match_type == "BODY" ? [1] : []
+                content {}
+              }
+              dynamic "query_string" {
+                for_each = size_constraint_statement.value.field_to_match_type == "QUERY_STRING" ? [1] : []
+                content {}
+              }
+              dynamic "uri_path" {
+                for_each = size_constraint_statement.value.field_to_match_type == "URI_PATH" ? [1] : []
+                content {}
+              }
               dynamic "single_header" {
                 for_each = size_constraint_statement.value.field_to_match_type == "SINGLE_HEADER" ? [1] : []
                 content { name = lower(size_constraint_statement.value.header_name) }
@@ -399,10 +516,22 @@ resource "aws_wafv2_web_acl" "this" {
           content {
             arn = aws_wafv2_regex_pattern_set.this[regex_pattern_set_reference_statement.value.regex_pattern_set_key].arn
             field_to_match {
-              dynamic "all_query_arguments" { for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []; content {} }
-              dynamic "body"               { for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "BODY"           ? [1] : []; content {} }
-              dynamic "query_string"       { for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "QUERY_STRING"   ? [1] : []; content {} }
-              dynamic "uri_path"           { for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "URI_PATH"       ? [1] : []; content {} }
+              dynamic "all_query_arguments" {
+                for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "ALL_QUERY_ARGS" ? [1] : []
+                content {}
+              }
+              dynamic "body" {
+                for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "BODY" ? [1] : []
+                content {}
+              }
+              dynamic "query_string" {
+                for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "QUERY_STRING" ? [1] : []
+                content {}
+              }
+              dynamic "uri_path" {
+                for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "URI_PATH" ? [1] : []
+                content {}
+              }
               dynamic "single_header" {
                 for_each = regex_pattern_set_reference_statement.value.field_to_match_type == "SINGLE_HEADER" ? [1] : []
                 content { name = lower(regex_pattern_set_reference_statement.value.header_name) }
@@ -445,10 +574,18 @@ resource "aws_wafv2_web_acl_logging_configuration" "this" {
         for_each = redacted_fields.value.type == "SINGLE_HEADER" ? [1] : []
         content { name = lower(redacted_fields.value.header_name) }
       }
-      dynamic "method"       { for_each = redacted_fields.value.type == "METHOD"       ? [1] : []; content {} }
-      dynamic "query_string" { for_each = redacted_fields.value.type == "QUERY_STRING" ? [1] : []; content {} }
-      dynamic "uri_path"     { for_each = redacted_fields.value.type == "URI_PATH"     ? [1] : []; content {} }
-      dynamic "body"         { for_each = redacted_fields.value.type == "BODY"         ? [1] : []; content {} }
+      dynamic "method" {
+        for_each = redacted_fields.value.type == "METHOD" ? [1] : []
+        content {}
+      }
+      dynamic "query_string" {
+        for_each = redacted_fields.value.type == "QUERY_STRING" ? [1] : []
+        content {}
+      }
+      dynamic "uri_path" {
+        for_each = redacted_fields.value.type == "URI_PATH" ? [1] : []
+        content {}
+      }
     }
   }
 

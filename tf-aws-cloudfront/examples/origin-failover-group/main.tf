@@ -81,7 +81,10 @@ data "aws_iam_policy_document" "replication_assume" {
   statement {
     effect  = "Allow"
     actions = ["sts:AssumeRole"]
-    principals { type = "Service"; identifiers = ["s3.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["s3.amazonaws.com"]
+    }
   }
 }
 
@@ -190,7 +193,7 @@ module "cloudfront" {
 
   # ── Origin Group: CloudFront tries primary first; on 5xx falls back to failover
   origin_groups = [{
-    origin_group_id = "primary-with-failover"
+    origin_group_id                = "primary-with-failover"
     failover_criteria_status_codes = [500, 502, 503, 504]
     members = [
       { origin_id = "primary-s3" },
@@ -200,16 +203,16 @@ module "cloudfront" {
 
   # Point the cache behaviors at the origin GROUP (not a single origin)
   default_cache_behavior = {
-    target_origin_id       = "primary-with-failover"
-    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
-    cached_methods         = ["GET", "HEAD"]
-    viewer_protocol_policy = "redirect-to-https"
-    compress               = true
-    cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    target_origin_id           = "primary-with-failover"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+    cached_methods             = ["GET", "HEAD"]
+    viewer_protocol_policy     = "redirect-to-https"
+    compress                   = true
+    cache_policy_id            = "658327ea-f89d-4fab-a63d-7e88639e58f6"
     response_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03"
-    min_ttl                = 0
-    default_ttl            = 86400
-    max_ttl                = 31536000
+    min_ttl                    = 0
+    default_ttl                = 86400
+    max_ttl                    = 31536000
   }
 
   ordered_cache_behaviors = [
@@ -283,7 +286,7 @@ resource "aws_cloudwatch_metric_alarm" "origin_error_rate" {
   alarm_name          = "${var.name}-cloudfront-5xx-${var.environment}"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
-  threshold           = 1   # > 1 % triggers the alarm
+  threshold           = 1 # > 1 % triggers the alarm
   alarm_description   = "CloudFront 5xx error rate exceeds 1% — failover origin may be serving traffic"
 
   metric_query {
@@ -313,15 +316,15 @@ resource "aws_cloudwatch_metric_alarm" "origin_error_rate" {
     }
   }
 
-  alarm_actions = var.alarm_sns_arn != null ? [var.alarm_sns_arn] : []
-  ok_actions    = var.alarm_sns_arn != null ? [var.alarm_sns_arn] : []
+  alarm_actions      = var.alarm_sns_arn != null ? [var.alarm_sns_arn] : []
+  ok_actions         = var.alarm_sns_arn != null ? [var.alarm_sns_arn] : []
   treat_missing_data = "notBreaching"
 }
 
-output "cloudfront_domain"    { value = module.cloudfront.distribution_domain_name }
-output "cloudfront_id"        { value = module.cloudfront.distribution_id }
-output "primary_bucket"       { value = aws_s3_bucket.primary.bucket }
-output "failover_bucket"      { value = aws_s3_bucket.failover.bucket }
+output "cloudfront_domain" { value = module.cloudfront.distribution_domain_name }
+output "cloudfront_id" { value = module.cloudfront.distribution_id }
+output "primary_bucket" { value = aws_s3_bucket.primary.bucket }
+output "failover_bucket" { value = aws_s3_bucket.failover.bucket }
 output "site_url" {
   value = length(var.domain_names) > 0 ? "https://${var.domain_names[0]}" : "https://${module.cloudfront.distribution_domain_name}"
 }

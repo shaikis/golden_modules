@@ -47,10 +47,9 @@ resource "aws_vpn_connection_route" "this" {
           key     = "${cgw_key}-${replace(route, "/", "_")}"
           cgw_key = cgw_key
           cidr    = route
-        }
+        } if var.enable_site_to_site_vpn && cgw_val.static_routes_only
       ]
     ]) : item.key => item
-    if var.enable_site_to_site_vpn && cgw_val.static_routes_only
   }
 
   vpn_connection_id      = aws_vpn_connection.this[each.value.cgw_key].id

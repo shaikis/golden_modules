@@ -7,7 +7,9 @@ resource "aws_autoscaling_attachment" "scale_in_protection" {
   # Scale-in protection is managed via aws_autoscaling_group + instance protection
   # Terraform does not have a native per-instance scale-in protection resource;
   # use the aws CLI or SSM automation via null_resource below.
-  count = 0 # placeholder — see null_resource below
+  count                  = 0 # placeholder — see null_resource below
+  autoscaling_group_name = var.asg_name
+  elb                    = var.asg_name # required by the provider schema; never created (count = 0)
 }
 
 # Per-instance scale-in protection via AWS CLI (Terraform-managed)

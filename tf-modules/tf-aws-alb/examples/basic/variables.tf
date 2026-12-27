@@ -24,8 +24,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "vpc_id" {
   type    = string
@@ -97,9 +97,9 @@ variable "listeners" {
   }))
   default = {
     http = {
-      port     = 80
-      protocol = "HTTP"
-      default_action = { type = "forward"; target_group_key = "web" }
+      port           = 80
+      protocol       = "HTTP"
+      default_action = { type = "forward", target_group_key = "web" }
     }
   }
 }

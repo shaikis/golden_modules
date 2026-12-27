@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 variable "engine" {
   description = "redis or memcached."
@@ -48,7 +48,7 @@ variable "node_type" {
 variable "num_cache_nodes" {
   type    = number
   default = 1
-}   # memcached
+} # memcached
 variable "port" {
   type    = number
   default = 6379
@@ -66,11 +66,11 @@ variable "multi_az_enabled" {
 variable "num_cache_clusters" {
   type    = number
   default = 2
-}   # primary + replicas
+} # primary + replicas
 variable "num_node_groups" {
   type    = number
   default = 1
-}   # shards
+} # shards
 variable "replicas_per_node_group" {
   type    = number
   default = 1
@@ -162,9 +162,9 @@ variable "log_delivery_configurations" {
   description = "Slow/engine log delivery configurations."
   type = list(object({
     destination      = string
-    destination_type = string    # cloudwatch-logs or kinesis-firehose
-    log_format       = string    # text or json
-    log_type         = string    # slow-log or engine-log
+    destination_type = string # cloudwatch-logs or kinesis-firehose
+    log_format       = string # text or json
+    log_type         = string # slow-log or engine-log
   }))
   default = []
 }

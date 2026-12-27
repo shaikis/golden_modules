@@ -23,8 +23,8 @@ variable "cost_center" {
 }
 variable "tags" {
   type    = map(string)
-  default = {
-} }
+  default = {}
+}
 
 # ===========================================================================
 # REPOSITORIES
@@ -32,11 +32,11 @@ variable "tags" {
 variable "repositories" {
   description = "Map of repository name → config. Each creates one ECR repo."
   type = map(object({
-    image_tag_mutability    = optional(string, "IMMUTABLE")
-    scan_on_push            = optional(bool, true)
-    force_delete            = optional(bool, false)
-    encryption_type         = optional(string, "KMS")  # AES256 or KMS
-    additional_tags         = optional(map(string), {})
+    image_tag_mutability = optional(string, "IMMUTABLE")
+    scan_on_push         = optional(bool, true)
+    force_delete         = optional(bool, false)
+    encryption_type      = optional(string, "KMS") # AES256 or KMS
+    additional_tags      = optional(map(string), {})
   }))
   default = {}
 }

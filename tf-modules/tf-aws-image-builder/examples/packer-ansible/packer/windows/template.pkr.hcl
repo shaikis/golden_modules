@@ -7,13 +7,31 @@ packer {
   }
 }
 
-variable "aws_region"    { type = string; default = "us-east-1" }
-variable "environment"   { type = string; default = "dev" }
-variable "instance_type" { type = string; default = "t3.large" }
-variable "subnet_id"     { type = string; default = "" }
+variable "aws_region"    {
+ type = string
+ default = "us-east-1"
+}
+variable "environment"   {
+ type = string
+ default = "dev"
+}
+variable "instance_type" {
+ type = string
+ default = "t3.large"
+}
+variable "subnet_id"     {
+ type = string
+ default = ""
+}
 variable "s3_bucket"     { type = string }
-variable "kms_key_id"    { type = string; default = "" }
-variable "ami_name_prefix" { type = string; default = "golden-windows" }
+variable "kms_key_id"    {
+ type = string
+ default = ""
+}
+variable "ami_name_prefix" {
+ type = string
+ default = "golden-windows"
+}
 
 data "amazon-ami" "base" {
   region = var.aws_region
