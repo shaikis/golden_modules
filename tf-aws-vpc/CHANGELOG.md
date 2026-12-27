@@ -8,6 +8,7 @@ The format is based on Keep a Changelog, and this module is intended to follow S
 
 ### Added
 - Initial changelog scaffold.
+- `web_subnet_cidrs` and `web_subnet_tags`: optional private subnets for the web tier, routed through the private route tables. Outputs `web_subnet_ids` and `web_subnet_ids_list`. Nothing changes when the input is empty.
 
 ### Changed
 - No user-facing changes recorded yet.

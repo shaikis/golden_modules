@@ -212,3 +212,43 @@ run "single_nat_gateway_default" {
     error_message = "single_nat_gateway should default to false."
   }
 }
+
+# ---------------------------------------------------------------------------
+# Test: web subnets are optional, private and use the private route tables
+# ---------------------------------------------------------------------------
+run "no_web_subnets_by_default" {
+  command = plan
+
+  module {
+    source = "../../"
+  }
+
+  assert {
+    condition     = length(aws_subnet.web) == 0 && length(aws_route_table_association.web) == 0
+    error_message = "No web subnet should be planned unless web_subnet_cidrs is set."
+  }
+}
+
+run "web_subnets_in_every_az" {
+  command = plan
+
+  module {
+    source = "../../"
+  }
+
+  variables {
+    public_subnet_cidrs  = ["10.0.0.0/24", "10.0.1.0/24"]
+    web_subnet_cidrs     = ["10.0.2.0/24", "10.0.3.0/24"]
+    private_subnet_cidrs = ["10.0.4.0/24", "10.0.5.0/24"]
+  }
+
+  assert {
+    condition     = aws_subnet.web["us-east-1a"].cidr_block == "10.0.2.0/24" && length(aws_subnet.web) == 2
+    error_message = "Expected one web subnet per AZ, in the order of availability_zones."
+  }
+
+  assert {
+    condition     = length(aws_route_table.private) == 2 && length(aws_route_table_association.web) == 2
+    error_message = "Web subnets should be associated with the private route table of their AZ."
+  }
+}

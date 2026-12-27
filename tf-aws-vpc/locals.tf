@@ -19,6 +19,7 @@ locals {
   # Subnet tag helpers
   public_subnet_tags   = merge(local.tags, var.public_subnet_tags, { Tier = "public" })
   private_subnet_tags  = merge(local.tags, var.private_subnet_tags, { Tier = "private" })
+  web_subnet_tags      = merge(local.tags, var.web_subnet_tags, { Tier = "web" })
   database_subnet_tags = merge(local.tags, var.database_subnet_tags, { Tier = "database" })
 
   # Flow log delivery destinations

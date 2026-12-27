@@ -79,6 +79,12 @@ variable "public_subnet_cidrs" {
   default     = ["10.10.0.0/24", "10.10.1.0/24", "10.10.2.0/24"]
 }
 
+variable "web_subnet_cidrs" {
+  description = "CIDR blocks for private web-tier subnets (one per AZ)."
+  type        = list(string)
+  default     = []
+}
+
 variable "private_subnet_cidrs" {
   description = "CIDR blocks for private subnets (one per AZ)."
   type        = list(string)

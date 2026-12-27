@@ -40,6 +40,26 @@ resource "aws_subnet" "private" {
 }
 
 # ---------------------------------------------------------------------------
+# Web Subnets (private: outbound through NAT, no route from the internet)
+# ---------------------------------------------------------------------------
+resource "aws_subnet" "web" {
+  for_each = { for i, cidr in var.web_subnet_cidrs : var.availability_zones[i] => cidr }
+
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = each.value
+  availability_zone = each.key
+
+  tags = merge(local.web_subnet_tags, {
+    Name = "${local.name}-web-${each.key}"
+  })
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [tags["CreatedDate"]]
+  }
+}
+
+# ---------------------------------------------------------------------------
 # Database (isolated) Subnets
 # ---------------------------------------------------------------------------
 resource "aws_subnet" "database" {

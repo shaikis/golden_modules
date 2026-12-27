@@ -38,7 +38,7 @@ resource "aws_vpc_endpoint" "interface" {
   private_dns_enabled = each.value.private_dns_enabled
 
   subnet_ids = length(each.value.subnet_ids) > 0 ? each.value.subnet_ids : [
-    for s in aws_subnet.private : s.id
+    for s in(length(var.private_subnet_cidrs) > 0 ? aws_subnet.private : aws_subnet.web) : s.id
   ]
 
   security_group_ids = each.value.security_group_ids
