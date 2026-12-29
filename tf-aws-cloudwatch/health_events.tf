@@ -86,7 +86,7 @@ resource "aws_cloudwatch_event_rule" "health_events" {
 }
 
 resource "aws_cloudwatch_event_target" "health_events" {
-  count = var.enable_health_events && local.effective_sns_arn != null ? 1 : 0
+  count = var.enable_health_events && local.has_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.health_events[0].name
   arn  = local.effective_sns_arn

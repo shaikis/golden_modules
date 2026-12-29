@@ -72,18 +72,13 @@ resource "aws_ce_anomaly_monitor" "this" {
   monitor_dimension = var.cost_anomaly_monitor_type == "DIMENSIONAL" ? "SERVICE" : null
 
   # For CUSTOM monitors, specify a cost expression filter
-  dynamic "monitor_specification" {
-    for_each = var.cost_anomaly_monitor_type == "CUSTOM" && length(var.cost_anomaly_services) > 0 ? [1] : []
-    content {
-      # Filter to specific services
-      filter = jsonencode({
-        Dimensions = {
-          Key    = "SERVICE"
-          Values = var.cost_anomaly_services
-        }
-      })
+  # monitor_specification is a string argument (JSON cost expression), not a block
+  monitor_specification = var.cost_anomaly_monitor_type == "CUSTOM" && length(var.cost_anomaly_services) > 0 ? jsonencode({
+    Dimensions = {
+      Key    = "SERVICE"
+      Values = var.cost_anomaly_services
     }
-  }
+  }) : null
 
   tags = local.common_tags
 }
@@ -92,7 +87,7 @@ resource "aws_ce_anomaly_monitor" "this" {
 # The subscription defines HOW to alert (threshold + SNS destination)
 
 resource "aws_ce_anomaly_subscription" "this" {
-  count = var.enable_cost_anomaly_detection && local.effective_sns_arn != null ? 1 : 0
+  count = var.enable_cost_anomaly_detection && local.has_sns ? 1 : 0
 
   name      = "${local.prefix}-cost-subscription"
   frequency = "DAILY" # IMMEDIATE = alert per anomaly, DAILY = digest, WEEKLY = summary
