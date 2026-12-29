@@ -43,37 +43,37 @@ variable "ami_id" {
 variable "instances" {
   description = "Map of EC2 instances. Each key becomes one instance."
   type = map(object({
-    name                          = optional(string)
-    instance_type                 = optional(string, "t3.micro")
-    key_name                      = optional(string, null)
-    subnet_id                     = string
-    vpc_security_group_ids        = list(string)
-    iam_instance_profile          = optional(string, null)
+    name                   = optional(string)
+    instance_type          = optional(string, "t3.micro")
+    key_name               = optional(string, null)
+    subnet_id              = string
+    vpc_security_group_ids = list(string)
+    iam_instance_profile   = optional(string, null)
 
-    user_data                     = optional(string, null)
-    user_data_base64              = optional(string, null)
-    user_data_replace_on_change   = optional(bool, false)
+    user_data                   = optional(string, null)
+    user_data_base64            = optional(string, null)
+    user_data_replace_on_change = optional(bool, false)
 
-    availability_zone             = optional(string, null)
-    tenancy                       = optional(string, "default")
+    availability_zone                    = optional(string, null)
+    tenancy                              = optional(string, "default")
     instance_initiated_shutdown_behavior = optional(string, "stop")
-    disable_api_termination       = optional(bool, true)
-    disable_api_stop              = optional(bool, false)
-    monitoring                    = optional(bool, true)
-    source_dest_check             = optional(bool, true)
-    get_password_data             = optional(bool, false)
-    placement_group               = optional(string, null)
+    disable_api_termination              = optional(bool, true)
+    disable_api_stop                     = optional(bool, false)
+    monitoring                           = optional(bool, true)
+    source_dest_check                    = optional(bool, true)
+    get_password_data                    = optional(bool, false)
+    placement_group                      = optional(string, null)
 
-    associate_public_ip_address   = optional(bool, false)
-    private_ip                    = optional(string, null)
-    secondary_private_ips         = optional(list(string), [])
+    associate_public_ip_address = optional(bool, false)
+    private_ip                  = optional(string, null)
+    secondary_private_ips       = optional(list(string), [])
 
-    root_volume_type              = optional(string, "gp3")
-    root_volume_size              = optional(number, 50)
-    root_volume_iops              = optional(number, null)
-    root_volume_throughput        = optional(number, null)
-    root_volume_encrypted         = optional(bool, true)
-    root_volume_kms_key_id        = optional(string, null)
+    root_volume_type                  = optional(string, "gp3")
+    root_volume_size                  = optional(number, 50)
+    root_volume_iops                  = optional(number, null)
+    root_volume_throughput            = optional(number, null)
+    root_volume_encrypted             = optional(bool, true)
+    root_volume_kms_key_id            = optional(string, null)
     root_volume_delete_on_termination = optional(bool, true)
 
     ebs_volumes = optional(map(object({
@@ -88,8 +88,8 @@ variable "instances" {
       snapshot_id           = optional(string, null)
     })), {})
 
-    use_spot                = optional(bool, false)
-    spot_price              = optional(string, null)
+    use_spot   = optional(bool, false)
+    spot_price = optional(string, null)
 
     cpu_options = optional(object({
       core_count       = number
@@ -103,7 +103,7 @@ variable "instances" {
       http_tokens                 = optional(string, "required")
       http_put_response_hop_limit = optional(number, 1)
       instance_metadata_tags      = optional(string, "enabled")
-    }), {
+      }), {
       http_endpoint               = "enabled"
       http_tokens                 = "required"
       http_put_response_hop_limit = 1
@@ -191,8 +191,8 @@ variable "instances" {
       for inst in values(var.instances) : [
         for vol in values(inst.ebs_volumes) :
         vol.volume_type != "gp3" || (
-          (vol.iops == null || (vol.iops >= 3000 && vol.iops <= 16000)) &&
-          (vol.throughput == null || (vol.throughput >= 125 && vol.throughput <= 1000))
+          (vol.iops == null ? true : (vol.iops >= 3000 && vol.iops <= 16000)) &&
+          (vol.throughput == null ? true : (vol.throughput >= 125 && vol.throughput <= 1000))
         )
       ]
     ]))
@@ -242,7 +242,7 @@ variable "instances" {
   validation {
     condition = alltrue([
       for inst in values(var.instances) :
-      !inst.use_spot || (inst.spot_price == null || trim(inst.spot_price) != "")
+      !inst.use_spot || (inst.spot_price == null ? true : trimspace(inst.spot_price) != "")
     ])
     error_message = "spot_price, when set, must be a non-empty string."
   }

@@ -85,7 +85,7 @@ locals {
   ]
 
   # Build the EventBridge target map (only when alerts enabled and SNS is configured)
-  deletion_target_map = var.enable_resource_deletion_alerts && local.change_alert_sns_arn != null ? {
+  deletion_target_map = var.enable_resource_deletion_alerts && local.has_change_alert_sns ? {
     for s in local.active_deletion_services : s => local.deletion_event_map[s]
   } : {}
 }

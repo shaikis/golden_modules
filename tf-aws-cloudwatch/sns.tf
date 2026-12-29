@@ -64,7 +64,7 @@ resource "aws_sns_topic_policy" "this" {
 # AWS sends confirmation emails — recipients must click the link to activate.
 
 resource "aws_sns_topic_subscription" "email" {
-  for_each = local.effective_sns_arn != null ? toset(var.email_endpoints) : toset([])
+  for_each = local.has_sns ? toset(var.email_endpoints) : toset([])
 
   topic_arn = local.effective_sns_arn
   protocol  = "email"
@@ -76,7 +76,7 @@ resource "aws_sns_topic_subscription" "email" {
 # OpsGenie parses the AlarmName, NewStateReason, and dimensions automatically.
 
 resource "aws_sns_topic_subscription" "opsgenie" {
-  count = local.effective_sns_arn != null && var.opsgenie_endpoint_url != null ? 1 : 0
+  count = local.has_sns && var.opsgenie_endpoint_url != null ? 1 : 0
 
   topic_arn              = local.effective_sns_arn
   protocol               = "https"
@@ -89,7 +89,7 @@ resource "aws_sns_topic_subscription" "opsgenie" {
 # CloudWatch alarm JSON → SNS → PagerDuty → incident with auto-resolve on OK
 
 resource "aws_sns_topic_subscription" "pagerduty" {
-  count = local.effective_sns_arn != null && var.pagerduty_endpoint_url != null ? 1 : 0
+  count = local.has_sns && var.pagerduty_endpoint_url != null ? 1 : 0
 
   topic_arn              = local.effective_sns_arn
   protocol               = "https"
@@ -102,7 +102,7 @@ resource "aws_sns_topic_subscription" "pagerduty" {
 # Feeds alarms to SQS for downstream processing (ServiceNow, Jira, custom Lambda)
 
 resource "aws_sns_topic_subscription" "sqs" {
-  count = local.effective_sns_arn != null && var.alarm_sqs_queue_arn != null ? 1 : 0
+  count = local.has_sns && var.alarm_sqs_queue_arn != null ? 1 : 0
 
   topic_arn            = local.effective_sns_arn
   protocol             = "sqs"

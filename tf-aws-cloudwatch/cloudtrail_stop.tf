@@ -37,7 +37,7 @@ locals {
     rds = { source = "aws.rds", events = ["StopDBInstance", "StopDBCluster"] }
   }
 
-  stop_target_map = var.enable_resource_stop_alerts && local.change_alert_sns_arn != null ? local.stop_event_map : {}
+  stop_target_map = var.enable_resource_stop_alerts && local.has_change_alert_sns ? local.stop_event_map : {}
 }
 
 # ── EventBridge Rules ─────────────────────────────────────────────────────────

@@ -97,7 +97,7 @@ resource "aws_cloudwatch_event_rule" "root_usage" {
 }
 
 resource "aws_cloudwatch_event_target" "root_usage" {
-  count = var.enable_security_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_security_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.root_usage[0].name
   arn  = local.security_sns_arn
@@ -134,7 +134,7 @@ resource "aws_cloudwatch_event_rule" "iam_user_change" {
 }
 
 resource "aws_cloudwatch_event_target" "iam_user_change" {
-  count = var.enable_security_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_security_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.iam_user_change[0].name
   arn  = local.security_sns_arn
@@ -173,7 +173,7 @@ resource "aws_cloudwatch_event_rule" "iam_access_key_create" {
 }
 
 resource "aws_cloudwatch_event_target" "iam_access_key_create" {
-  count = var.enable_security_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_security_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.iam_access_key_create[0].name
   arn  = local.security_sns_arn
@@ -217,7 +217,7 @@ resource "aws_cloudwatch_event_rule" "iam_policy_change" {
 }
 
 resource "aws_cloudwatch_event_target" "iam_policy_change" {
-  count = var.enable_security_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_security_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.iam_policy_change[0].name
   arn  = local.security_sns_arn
@@ -263,7 +263,7 @@ resource "aws_cloudwatch_event_rule" "security_group_change" {
 }
 
 resource "aws_cloudwatch_event_target" "security_group_change" {
-  count = var.enable_security_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_security_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.security_group_change[0].name
   arn  = local.security_sns_arn
@@ -307,7 +307,7 @@ resource "aws_cloudwatch_event_rule" "s3_policy_change" {
 }
 
 resource "aws_cloudwatch_event_target" "s3_policy_change" {
-  count = var.enable_security_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_security_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.s3_policy_change[0].name
   arn  = local.security_sns_arn
@@ -347,7 +347,7 @@ resource "aws_cloudwatch_event_rule" "guardduty_findings" {
 }
 
 resource "aws_cloudwatch_event_target" "guardduty_findings" {
-  count = var.enable_guardduty_alerts && local.security_sns_arn != null ? 1 : 0
+  count = var.enable_guardduty_alerts && local.has_security_sns ? 1 : 0
 
   rule = aws_cloudwatch_event_rule.guardduty_findings[0].name
   arn  = local.security_sns_arn
