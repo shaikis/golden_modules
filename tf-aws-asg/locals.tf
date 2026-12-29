@@ -35,7 +35,7 @@ locals {
     "ca-central-1"   = "cace1"
     "sa-east-1"      = "sae1"
   }
-  region_code = lookup(local.region_code_map, data.aws_region.current.region, replace(data.aws_region.current.region, "/-/", ""))
+  region_code = lookup(local.region_code_map, data.aws_region.current.name, replace(data.aws_region.current.name, "/-/", ""))
 
   linux_hostname_seed    = replace(lower("${local.hostname_product_acronym}${var.name}${var.environment}"), "/[^0-9a-z]/", "")
   linux_hostname_compact = local.linux_hostname_seed
@@ -52,7 +52,7 @@ locals {
   )
   hostname_prefix          = local.is_windows ? local.windows_hostname_prefix : local.linux_hostname_prefix
   hostname_separator       = ""
-  additional_user_commands = var.user_data != "" ? textdecodebase64(var.user_data) : var.extra_user_data_commands
+  additional_user_commands = var.user_data != "" ? textdecodebase64(var.user_data, "UTF-8") : var.extra_user_data_commands
 
   bootstrap_enabled          = var.bootstrap != null && try(var.bootstrap.enabled, true)
   bootstrap_entrypoint_linux = local.bootstrap_enabled ? try(var.bootstrap.entrypoint.linux, "/opt/bootstrap/bootstrap.sh") : ""

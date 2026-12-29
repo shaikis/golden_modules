@@ -8,7 +8,7 @@ resource "aws_ec2_managed_prefix_list" "this" {
   lifecycle {
     prevent_destroy = true
 
-    ignore_changes = var.allow_replacement ? [] : [
+    ignore_changes = [
       name,
       address_family
     ]
