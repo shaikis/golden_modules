@@ -2,7 +2,7 @@ locals {
   # 1. Normalize input
   cleaned_entries = [
     for cidr in var.entries_list :
-    trim(cidr)
+    trim(cidr, " ")
   ]
 
   # 2. Remove duplicates ✅

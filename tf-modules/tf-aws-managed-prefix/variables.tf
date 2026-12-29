@@ -13,7 +13,7 @@ variable "entries_list" {
   validation {
     condition = alltrue([
       for cidr in var.entries_list :
-      can(cidrnetmask(trim(cidr)))
+      can(cidrnetmask(trim(cidr, " ")))
     ])
     error_message = "All entries must be valid CIDRs."
   }
