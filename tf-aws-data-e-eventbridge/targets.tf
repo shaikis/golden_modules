@@ -11,7 +11,21 @@ resource "aws_cloudwatch_event_target" "this" {
   arn            = each.value.arn
   role_arn       = coalesce(each.value.role_arn, local.effective_role_arn)
 
-  input      = each.value.input
+  # The AWS provider has no container_overrides block in ecs_target; ECS container
+  # overrides are passed to the task through the target input JSON.
+  input = (
+    each.value.input != null ? each.value.input : (
+      try(length(each.value.ecs_target.container_overrides), 0) > 0 ? jsonencode({
+        containerOverrides = [
+          for o in each.value.ecs_target.container_overrides : merge(
+            { name = o.name },
+            length(o.command) > 0 ? { command = o.command } : {},
+            length(o.environment) > 0 ? { environment = [for k, v in o.environment : { name = k, value = v }] } : {}
+          )
+        ]
+      }) : null
+    )
+  )
   input_path = each.value.input_path
 
   dynamic "input_transformer" {
@@ -62,22 +76,6 @@ resource "aws_cloudwatch_event_target" "this" {
         subnets          = ecs_target.value.subnet_ids
         security_groups  = ecs_target.value.security_group_ids
         assign_public_ip = ecs_target.value.assign_public_ip
-      }
-
-      dynamic "container_overrides" {
-        for_each = ecs_target.value.container_overrides
-        content {
-          name    = container_overrides.value.name
-          command = container_overrides.value.command
-
-          dynamic "environment" {
-            for_each = container_overrides.value.environment
-            content {
-              name  = environment.key
-              value = environment.value
-            }
-          }
-        }
       }
     }
   }
