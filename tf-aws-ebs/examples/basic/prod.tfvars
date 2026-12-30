@@ -33,8 +33,8 @@ volume_attachments = {
   }
 }
 
-enable_dlm = true
-dlm_target_tags = { Environment = "prod"; Backup = "true" }
+enable_dlm      = true
+dlm_target_tags = { Environment = "prod", Backup = "true" }
 dlm_schedules = [
   {
     name         = "daily"
@@ -50,11 +50,11 @@ dlm_schedules = [
     }
   },
   {
-    name         = "hourly"
-    interval     = 4
+    name          = "hourly"
+    interval      = 4
     interval_unit = "HOURS"
-    times        = []
-    retain_count = 6
-    copy_tags    = true
+    times         = []
+    retain_count  = 6
+    copy_tags     = true
   }
 ]

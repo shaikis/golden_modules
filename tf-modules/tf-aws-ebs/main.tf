@@ -7,6 +7,7 @@ resource "aws_ebs_volume" "this" {
   availability_zone    = each.value.availability_zone
   size                 = each.value.size
   type                 = each.value.type
+  final_snapshot       = each.value.final_snapshot
   iops                 = each.value.iops
   throughput           = each.value.throughput
   multi_attach_enabled = each.value.multi_attach_enabled

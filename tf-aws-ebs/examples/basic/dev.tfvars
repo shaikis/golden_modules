@@ -27,8 +27,8 @@ volume_attachments = {
   }
 }
 
-enable_dlm = true
-dlm_target_tags = { Environment = "dev"; Backup = "true" }
+enable_dlm      = true
+dlm_target_tags = { Environment = "dev", Backup = "true" }
 dlm_schedules = [
   {
     name         = "daily"

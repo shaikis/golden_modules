@@ -79,7 +79,7 @@ resource "aws_sns_topic" "this" {
 }
 
 data "aws_iam_policy_document" "sns_topic" {
-  count = local.effective_sns_topic_arn != null && var.create_eventbridge_notifications ? 1 : 0
+  count = (var.sns_topic_arn != null || (var.create_sns_topic && var.sns_topic_arn == null)) && var.create_eventbridge_notifications ? 1 : 0
 
   statement {
     sid    = "AllowEventBridgePublish"
@@ -125,7 +125,7 @@ resource "aws_config_config_rule" "required_tags" {
 }
 
 resource "aws_cloudwatch_event_rule" "config_compliance" {
-  count = local.effective_sns_topic_arn != null && var.create_eventbridge_notifications ? 1 : 0
+  count = (var.sns_topic_arn != null || (var.create_sns_topic && var.sns_topic_arn == null)) && var.create_eventbridge_notifications ? 1 : 0
 
   name        = "${local.name_prefix}-config-compliance"
   description = "Routes AWS Config required tag compliance changes to SNS."
@@ -142,7 +142,7 @@ resource "aws_cloudwatch_event_rule" "config_compliance" {
 }
 
 resource "aws_cloudwatch_event_target" "sns" {
-  count = local.effective_sns_topic_arn != null && var.create_eventbridge_notifications ? 1 : 0
+  count = (var.sns_topic_arn != null || (var.create_sns_topic && var.sns_topic_arn == null)) && var.create_eventbridge_notifications ? 1 : 0
 
   rule      = aws_cloudwatch_event_rule.config_compliance[0].name
   target_id = "sns"

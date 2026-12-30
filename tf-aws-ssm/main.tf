@@ -295,13 +295,13 @@ resource "aws_iam_policy" "session_manager" {
         Sid    = "CloudWatchLogs"
         Effect = "Allow"
         Action = ["logs:DescribeLogGroups", "logs:DescribeLogStreams",
-                  "logs:CreateLogStream", "logs:PutLogEvents"]
+        "logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "*"
       },
       {
-        Sid      = "S3SessionLogs"
-        Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:GetEncryptionConfiguration"]
+        Sid    = "S3SessionLogs"
+        Effect = "Allow"
+        Action = ["s3:PutObject", "s3:GetEncryptionConfiguration"]
         Resource = var.session_manager_s3_bucket != null ? [
           "arn:aws:s3:::${var.session_manager_s3_bucket}/*"
         ] : ["*"]
@@ -391,6 +391,7 @@ resource "aws_ssm_association" "this" {
   for_each = var.associations
 
   name                        = each.value.document_name
+  parameters                  = length(each.value.parameters) > 0 ? { for k, v in each.value.parameters : k => join(",", v) } : null
   association_name            = "${local.name_prefix}-${each.key}"
   document_version            = each.value.document_version
   schedule_expression         = each.value.schedule

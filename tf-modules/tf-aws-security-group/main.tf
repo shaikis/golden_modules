@@ -27,7 +27,7 @@ resource "aws_vpc_security_group_ingress_rule" "this" {
   # Only one of these may be set per rule
   cidr_ipv4                    = length(each.value.cidr_blocks) > 0 ? each.value.cidr_blocks[0] : null
   cidr_ipv6                    = length(each.value.ipv6_cidr_blocks) > 0 ? each.value.ipv6_cidr_blocks[0] : null
-  referenced_security_group_id = length(each.value.source_sg_ids) > 0 ? each.value.source_sg_ids[0] : null
+  referenced_security_group_id = each.value.self ? aws_security_group.this.id : (length(each.value.source_sg_ids) > 0 ? each.value.source_sg_ids[0] : null)
 
   tags = merge(local.tags, { Rule = each.key })
 
@@ -49,7 +49,7 @@ resource "aws_vpc_security_group_egress_rule" "this" {
 
   cidr_ipv4                    = length(each.value.cidr_blocks) > 0 ? each.value.cidr_blocks[0] : null
   cidr_ipv6                    = length(each.value.ipv6_cidr_blocks) > 0 ? each.value.ipv6_cidr_blocks[0] : null
-  referenced_security_group_id = length(each.value.dest_sg_ids) > 0 ? each.value.dest_sg_ids[0] : null
+  referenced_security_group_id = each.value.self ? aws_security_group.this.id : (length(each.value.dest_sg_ids) > 0 ? each.value.dest_sg_ids[0] : null)
 
   tags = merge(local.tags, { Rule = each.key })
 
