@@ -26,6 +26,6 @@ locals {
   )
 
   alarm_actions_list = length(var.alarm_actions) > 0 ? var.alarm_actions : (
-    local.effective_sns_topic_arn != null ? [local.effective_sns_topic_arn] : []
+    (var.sns_topic_arn != null || (var.create_sns_topic && var.sns_topic_arn == null)) ? [local.effective_sns_topic_arn] : []
   )
 }

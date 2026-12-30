@@ -93,6 +93,7 @@ resource "aws_lambda_layer_version" "this" {
   for_each = var.lambda_layers
 
   layer_name               = "${local.name}-${each.key}"
+  skip_destroy             = each.value.retain_on_delete
   description              = each.value.description
   filename                 = each.value.filename
   s3_bucket                = each.value.s3_bucket

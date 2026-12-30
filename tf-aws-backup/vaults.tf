@@ -4,18 +4,20 @@
 resource "aws_backup_vault" "this" {
   for_each = var.vaults
 
-  name        = "${local.name_prefix}-${each.key}"
-  kms_key_arn = each.value.kms_key_arn
-  tags        = merge(local.common_tags, each.value.tags)
+  name          = "${local.name_prefix}-${each.key}"
+  force_destroy = each.value.force_destroy
+  kms_key_arn   = each.value.kms_key_arn
+  tags          = merge(local.common_tags, each.value.tags)
 }
 
 resource "aws_backup_vault" "dr" {
   provider = aws.dr
   for_each = var.dr_vaults
 
-  name        = "${local.name_prefix}-${each.key}"
-  kms_key_arn = each.value.kms_key_arn
-  tags        = merge(local.common_tags, each.value.tags, { RegionRole = "dr" })
+  name          = "${local.name_prefix}-${each.key}"
+  force_destroy = each.value.force_destroy
+  kms_key_arn   = each.value.kms_key_arn
+  tags          = merge(local.common_tags, each.value.tags, { RegionRole = "dr" })
 }
 
 ############################################
@@ -75,7 +77,7 @@ resource "aws_backup_vault_lock_configuration" "dr" {
 resource "aws_backup_vault_notifications" "this" {
   for_each = {
     for k, v in var.vaults : k => v
-    if v.sns_topic_arn != null || local.effective_sns_topic_arn != null
+    if v.sns_topic_arn != null || (var.sns_topic_arn != null || (var.create_sns_topic && var.sns_topic_arn == null))
   }
 
   backup_vault_name   = aws_backup_vault.this[each.key].name

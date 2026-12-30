@@ -27,8 +27,8 @@ volume_attachments = {
   }
 }
 
-enable_dlm = true
-dlm_target_tags = { Environment = "staging"; Backup = "true" }
+enable_dlm      = true
+dlm_target_tags = { Environment = "staging", Backup = "true" }
 dlm_schedules = [
   {
     name         = "daily"

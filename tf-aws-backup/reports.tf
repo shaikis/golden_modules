@@ -41,7 +41,11 @@ resource "aws_backup_report_plan" "this" {
   }
 
   report_setting {
-    report_template = each.value.report_template
+    report_template    = each.value.report_template
+    framework_arns     = length(each.value.framework_arns) > 0 ? each.value.framework_arns : null
+    regions            = length(each.value.regions) > 0 ? each.value.regions : null
+    accounts           = length(each.value.accounts) > 0 ? each.value.accounts : null
+    organization_units = length(each.value.organization_units) > 0 ? each.value.organization_units : null
   }
 
   tags = merge(local.common_tags, each.value.tags)

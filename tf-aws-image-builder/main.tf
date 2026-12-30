@@ -212,7 +212,7 @@ resource "aws_imagebuilder_distribution_configuration" "this" {
 
   # Primary region (always)
   distribution {
-    region = data.aws_region.current.region
+    region = data.aws_region.current.name
     ami_distribution_configuration {
       name               = "${coalesce(var.ami_name_prefix, local.name)}-{{ imagebuilder:buildDate }}"
       ami_tags           = local.tags

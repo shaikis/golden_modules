@@ -35,7 +35,7 @@ resource "aws_sns_topic_policy" "this" {
         Principal = {
           AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root"
         }
-        Action   = "SNS:*"
+        Action   = ["SNS:Publish", "SNS:Subscribe", "SNS:ListSubscriptionsByTopic", "SNS:GetTopicAttributes", "SNS:SetTopicAttributes", "SNS:AddPermission", "SNS:RemovePermission", "SNS:DeleteTopic"]
         Resource = aws_sns_topic.this[0].arn
       },
       {
