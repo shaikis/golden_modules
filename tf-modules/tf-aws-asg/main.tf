@@ -8,7 +8,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-x86_64"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
   filter {
     name   = "state"
@@ -145,8 +145,7 @@ resource "aws_autoscaling_group" "this" {
   default_cooldown                      = var.default_cooldown
   target_group_arns                     = var.target_group_arns
   termination_policies                  = var.termination_policies
-  protect_from_scale_in                 = var.protect_from_scale_in
-  new_instances_protected_from_scale_in = var.new_instances_protected_from_scale_in
+  protect_from_scale_in                 = var.protect_from_scale_in || var.new_instances_protected_from_scale_in
   capacity_rebalance                    = var.capacity_rebalance
   suspended_processes                   = length(var.suspended_processes) > 0 ? var.suspended_processes : null
 
@@ -263,9 +262,7 @@ resource "aws_autoscaling_policy" "cpu" {
     predefined_metric_specification {
       predefined_metric_type = "ASGAverageCPUUtilization"
     }
-    target_value       = var.cpu_target_value
-    scale_in_cooldown  = var.scale_in_cooldown
-    scale_out_cooldown = var.scale_out_cooldown
+    target_value = var.cpu_target_value
   }
 }
 
@@ -282,14 +279,12 @@ resource "aws_autoscaling_policy" "memory" {
       metric_name = "MemoryUtilization"
       namespace   = "CWAgent"
       statistic   = "Average"
-      dimensions {
+      metric_dimension {
         name  = "AutoScalingGroupName"
         value = aws_autoscaling_group.this.name
       }
     }
-    target_value       = var.memory_target_value
-    scale_in_cooldown  = var.scale_in_cooldown
-    scale_out_cooldown = var.scale_out_cooldown
+    target_value = var.memory_target_value
   }
 }
 
@@ -306,9 +301,7 @@ resource "aws_autoscaling_policy" "alb_request" {
       predefined_metric_type = "ALBRequestCountPerTarget"
       resource_label         = "${var.alb_arn_suffix}/${var.alb_target_group_arn_suffix}"
     }
-    target_value       = var.alb_request_target_value
-    scale_in_cooldown  = var.scale_in_cooldown
-    scale_out_cooldown = var.scale_out_cooldown
+    target_value = var.alb_request_target_value
   }
 }
 
@@ -324,9 +317,7 @@ resource "aws_autoscaling_policy" "network_in" {
     predefined_metric_specification {
       predefined_metric_type = "ASGAverageNetworkIn"
     }
-    target_value       = var.network_in_target_bytes
-    scale_in_cooldown  = var.scale_in_cooldown
-    scale_out_cooldown = var.scale_out_cooldown
+    target_value = var.network_in_target_bytes
   }
 }
 
@@ -342,9 +333,7 @@ resource "aws_autoscaling_policy" "network_out" {
     predefined_metric_specification {
       predefined_metric_type = "ASGAverageNetworkOut"
     }
-    target_value       = var.network_out_target_bytes
-    scale_in_cooldown  = var.scale_in_cooldown
-    scale_out_cooldown = var.scale_out_cooldown
+    target_value = var.network_out_target_bytes
   }
 }
 
@@ -361,14 +350,12 @@ resource "aws_autoscaling_policy" "sqs" {
       metric_name = "ApproximateNumberOfMessagesVisible"
       namespace   = "AWS/SQS"
       statistic   = "Sum"
-      dimensions {
+      metric_dimension {
         name  = "QueueName"
         value = var.sqs_queue_name
       }
     }
-    target_value       = var.sqs_messages_per_instance
-    scale_in_cooldown  = var.scale_in_cooldown
-    scale_out_cooldown = var.scale_out_cooldown
+    target_value = var.sqs_messages_per_instance
   }
 }
 
@@ -406,13 +393,7 @@ resource "aws_cloudwatch_metric_alarm" "step" {
   threshold           = each.value.alarm_threshold
   comparison_operator = each.value.alarm_comparison_operator
 
-  dynamic "dimensions" {
-    for_each = merge({ AutoScalingGroupName = aws_autoscaling_group.this.name }, each.value.alarm_dimensions)
-    content {
-      name  = dimensions.key
-      value = dimensions.value
-    }
-  }
+  dimensions = merge({ AutoScalingGroupName = aws_autoscaling_group.this.name }, each.value.alarm_dimensions)
 
   alarm_actions = [aws_autoscaling_policy.step[each.key].arn]
   tags          = local.tags
